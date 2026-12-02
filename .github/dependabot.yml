@@ -27,6 +27,10 @@ updates:
       # Follows the Node.js major used by CI and the build (22).
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+      # TypeScript 7: typescript-eslint and svelte-check only accept TypeScript < 6.1 and
+      # 5 or 6. Remove once they support 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # pip: the language server packages shipped in the .vsix (requirements.txt) and the test ones.
   # Same split as npm: one weekly PR for minor and patch updates, one PR per major.
