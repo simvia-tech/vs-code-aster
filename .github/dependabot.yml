@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Keeps the GitHub Actions pinned to a commit up to date: one PR a week for all of them.
+  # Keeps the GitHub Actions up to date: one PR a week for all of them.
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -8,3 +8,31 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+
+  # npm: the extension and its webviews (one package.json at the root).
+  # One weekly PR for every update; security fixes still arrive as soon as published.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+    ignore:
+      # Must match the oldest VS Code the extension supports (engines.vscode).
+      - dependency-name: "@types/vscode"
+
+  # pip: the language server packages shipped in the .vsix (requirements.txt) and the test ones.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      pip:
+        patterns: ["*"]
+    ignore:
+      # The language server is written against pygls 1.x; pygls 2 changes its API.
+      - dependency-name: pygls
+        update-types: ["version-update:semver-major"]
+      # Pinned to the version pygls 1.3.1 requires.
+      - dependency-name: lsprotocol
