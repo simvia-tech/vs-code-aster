@@ -1,6 +1,7 @@
 /* Builds docs-site/pages from ../docs, which stays the source of truth (it is read on GitHub too).
    Each page gets a front matter title from its first heading and its relative links rewritten.
    The settings table of configuration.md is generated from package.json. */
+/* eslint-disable security/detect-non-literal-fs-filename -- build script: every path is a folder of this repo */
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -37,7 +38,7 @@ for (const file of readdirSync(docs).filter((f) => f.endsWith(".md") && !skip.ha
   if (heading) text = text.replace(heading[0], "").replace(/^\s+/, "");
   text = text
     .replace(/\]\(\.\/assets\//g, "](/assets/")
-    .replace(/\]\(\.\/([a-z-]+)\.md(#[^)]*)?\)/g, (_, name, hash = "") => `](/${name}${hash})`)
+    .replace(/\]\(\.\/([a-z-]+)\.md(#[^)]*|)\)/g, (_, name, hash) => `](/${name}${hash})`)
     .replace(/\]\(\.\.\/([^)]+)\)/g, (_, path) => `](${repo}/${path})`);
   if (file === "configuration.md") {
     text = text.replace("<!-- settings -->", settingsTable()).replace(/\nThe settings are declared in[^\n]*\n/, "\n");
