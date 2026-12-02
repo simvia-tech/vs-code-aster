@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-02
+
+Installing gets much simpler: the language server runs on any Python 3.10 or later with nothing to `pip install`, and the mesh viewer and study generator need no Python at all. Also: 1D meshes in the viewer (#46), arrow keys to browse groups (#54), export form and run log fixes, and cleared npm advisories.
+
 ### Changed
 
 - **Mesh viewer: browse groups with the arrow keys** (#54): after clicking a group, `↑` and `↓` highlight the previous or next group of the sidebar instead. On by default; turn it off in the viewer settings (Groups tab) or with `vs-code-aster.viewer.groupArrowKeys`.
