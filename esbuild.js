@@ -25,16 +25,22 @@ const esbuildProblemMatcherPlugin = {
 
 async function main() {
 	const ctx = await esbuild.context({
-		entryPoints: [
-			'src/extension.ts'
-		],
+		// The MED reader runs in a worker thread (src/med/medClient.ts), from its own bundle.
+		entryPoints: {
+			extension: 'src/extension.ts',
+			medWorker: 'src/med/medWorker.ts',
+		},
 		bundle: true,
 		format: 'cjs',
 		minify: production,
 		sourcemap: !production,
 		sourcesContent: false,
 		platform: 'node',
-		outfile: 'dist/extension.js',
+		outdir: 'dist',
+		// h5wasm is an ES module that locates itself with import.meta.url, which a CommonJS
+		// bundle does not have: derive it from __filename.
+		define: { 'import.meta.url': '__importMetaUrl' },
+		banner: { js: "const __importMetaUrl = require('url').pathToFileURL(__filename).href;" },
 		external: ['vscode'],
 		logLevel: 'silent',
 		plugins: [

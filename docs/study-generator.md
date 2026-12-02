@@ -4,7 +4,7 @@
 
 ## 1. Pick a mesh
 
-A file dialog asks for the MED mesh ("Select the MED mesh for the study"), starting from the active MED file if there is one. The form then reads the mesh groups ("Reading mesh groups…") and offers them in every group field, filtered by kind. You can also type group names, separated by commas. If the groups cannot be read (for example without `medcoupling`), a banner says so and you type them by hand.
+A file dialog asks for the MED mesh ("Select the MED mesh for the study"), starting from the active MED file if there is one. The form then reads the mesh groups ("Reading mesh groups…") and offers them in every group field, filtered by kind. You can also type group names, separated by commas. If the groups cannot be read (an incomplete file, or element types the extension does not read), a banner says so and you type them by hand.
 
 The mesh can be changed later with **Browse…** in the Output section.
 

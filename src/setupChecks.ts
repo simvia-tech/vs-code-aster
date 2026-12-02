@@ -7,12 +7,19 @@
 export type SetupStatus = 'ok' | 'warn' | 'info';
 
 export type SetupAction =
-  'runSetup' | 'installVersion' | 'selectVersion' | 'setCatalogPath' | 'setRunAlias';
+  | 'runSetup'
+  | 'installVersion'
+  | 'selectVersion'
+  | 'setCatalogPath'
+  | 'setRunAlias'
+  | 'setPythonPath';
 
 export interface SetupInput {
-  pythonOk: boolean;
-  pythonMissing: string[];
-  pythonMedcouplingUnavailable: boolean;
+  /** Interpreter the extension runs, and its version (null when it does not run). */
+  pythonPath: string;
+  pythonVersion: [number, number] | null;
+  /** 3.10 or later: the bundled language server libraries run on it. */
+  pythonSupported: boolean;
   ruffOk: boolean;
   dockerOk: boolean;
   caveOk: boolean;
@@ -46,16 +53,18 @@ export function evaluateSetup(p: SetupInput): SetupRow[] {
   const notNeeded = `not needed with run alias "${p.runAlias.trim()}"`;
   const versionOk = !!p.currentVersion && p.installedVersions.includes(p.currentVersion);
 
+  const pyVersion = p.pythonVersion ? p.pythonVersion.join('.') : null;
   const python: SetupRow = {
-    label: 'Python LSP dependencies',
-    status: p.pythonOk ? 'ok' : 'warn',
-    description: p.pythonOk
-      ? p.pythonMedcouplingUnavailable
-        ? 'pygls, numpy installed (medcoupling unavailable on Python 3.14+ — mesh viewer disabled)'
-        : 'pygls, numpy, medcoupling installed'
-      : `missing: ${p.pythonMissing.join(', ') || '?'}`,
-    passed: p.pythonOk,
-    action: 'runSetup',
+    label: 'Python',
+    status: p.pythonSupported ? 'ok' : 'warn',
+    description: p.pythonSupported
+      ? `${pyVersion} (${p.pythonPath})`
+      : pyVersion
+        ? `${pyVersion} is too old: 3.10 or later needed`
+        : 'not found: 3.10 or later needed',
+    tooltip: 'Runs the language server. Its libraries ship with the extension.',
+    passed: p.pythonSupported,
+    action: 'setPythonPath',
   };
 
   const ruff: SetupRow = {

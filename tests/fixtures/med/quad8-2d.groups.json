@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "meshName": "quad8",
+  "meshDimension": 2,
+  "groups": {
+    "volumes": [],
+    "surfaces": [
+      "Q",
+      "T"
+    ],
+    "edges": [],
+    "nodes": []
+  }
+}

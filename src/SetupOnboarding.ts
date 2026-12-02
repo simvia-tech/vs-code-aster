@@ -1,18 +1,10 @@
 import * as vscode from 'vscode';
-import {
-  installLspDeps,
-  installRuff,
-  probeLspDeps,
-  probeRuff,
-  resolvePythonExecutable,
-  runProc,
-} from './PythonEnv';
+import { installRuff, probePython, probeRuff, runProc } from './PythonEnv';
 import { dockerAvailable, getSelectedCaveVersion } from './CatalogResolver';
 import { CaveStatusBar, listInstalledVersions } from './CaveStatusBar';
-import { LspServer } from './LspServer';
 import { isNativeRunAlias } from './setupChecks';
 
-const KEY_PYTHON_DEPS = 'setup.pythonDepsDeclined';
+const KEY_PYTHON = 'setup.pythonDeclined';
 const KEY_RUFF = 'formatter.ruffDeclined';
 const KEY_DOCKER = 'setup.dockerDeclined';
 const KEY_CAVE = 'setup.caveDeclined';
@@ -26,7 +18,7 @@ const CAVE_INSTALL_CMD =
 
 /**
  * Walks the user through the setup chain in order:
- *   1. Python LSP deps (pygls, numpy, medcoupling)
+ *   1. a Python 3.10+ for the language server (its libraries are bundled)
  *   2. ruff (formatter)
  *   3. Docker daemon
  *   4. cave on PATH
@@ -51,7 +43,7 @@ export async function runSetupProbes(
   runningInSession = true;
   firedThisSession = true;
   try {
-    await stepPythonDeps(context, options.force);
+    await stepPython(context, options.force);
     await stepRuff(context, options.force);
     // Native code_aster (run alias is not cave): Docker, cave and the image
     // picker don't apply. The sidebar's Setup group covers asterCatalogPath.
@@ -71,68 +63,36 @@ export async function runSetupProbes(
   }
 }
 
-// ---------------- step 1: Python LSP deps ----------------
+// ---------------- step 1: Python ----------------
 
-async function stepPythonDeps(context: vscode.ExtensionContext, force?: boolean) {
-  if (!force && context.globalState.get<boolean>(KEY_PYTHON_DEPS)) {
+async function stepPython(context: vscode.ExtensionContext, force?: boolean) {
+  if (!force && context.globalState.get<boolean>(KEY_PYTHON)) {
     return;
   }
-  const probe = await probeLspDeps(context);
-  if (probe.ok) {
+  const probe = await probePython(context);
+  if (probe.supported) {
     return;
   }
-  const medcouplingNote = probe.medcouplingUnavailable
-    ? ' (medcoupling will be skipped — no wheel for Python 3.14+, so the .med mesh viewer stays disabled)'
-    : '';
-  const choice = await vscode.window.showInformationMessage(
-    `code_aster language server needs Python packages (${probe.missing.join(', ')})${medcouplingNote}. ` +
-      'Install them now? They will go into a managed virtual environment owned by the extension.',
-    'Install',
-    'Not now',
+  const found = probe.version
+    ? `Python ${probe.version.join('.')} (${probe.python}) is too old`
+    : 'No Python was found';
+  const choice = await vscode.window.showWarningMessage(
+    `${found}: the code_aster language features need Python 3.10 or later. ` +
+      'Install one, or choose an existing interpreter.',
+    'Download Python',
+    'Choose interpreter',
     "Don't ask again"
   );
-  if (choice === "Don't ask again") {
-    await context.globalState.update(KEY_PYTHON_DEPS, true);
-    return;
+  if (choice === 'Download Python') {
+    void vscode.env.openExternal(vscode.Uri.parse('https://www.python.org/downloads/'));
+  } else if (choice === 'Choose interpreter') {
+    void vscode.commands.executeCommand(
+      'workbench.action.openSettings',
+      'vs-code-aster.pythonExecutablePath'
+    );
+  } else if (choice === "Don't ask again") {
+    await context.globalState.update(KEY_PYTHON, true);
   }
-  if (choice !== 'Install') {
-    return;
-  }
-  await vscode.window.withProgress(
-    {
-      location: vscode.ProgressLocation.Notification,
-      title: 'Installing code_aster LSP dependencies…',
-      cancellable: false,
-    },
-    async (progress) => {
-      const result = await installLspDeps(context, progress);
-      if (!result.ok) {
-        const action = await vscode.window.showErrorMessage(
-          `Could not install LSP deps: ${result.error ?? 'unknown error'}`,
-          'Retry',
-          'Open README'
-        );
-        if (action === 'Retry') {
-          await stepPythonDeps(context, true);
-        } else if (action === 'Open README') {
-          void vscode.env.openExternal(
-            vscode.Uri.parse('https://github.com/simvia-tech/vs-code-aster#installation')
-          );
-        }
-        return;
-      }
-      if (result.warning) {
-        vscode.window.showWarningMessage(
-          `code_aster LSP dependencies installed. ${result.warning} Restarting language server…`
-        );
-      } else {
-        vscode.window.showInformationMessage(
-          'code_aster LSP dependencies installed. Restarting language server…'
-        );
-      }
-      void LspServer.instance.restart();
-    }
-  );
 }
 
 // ---------------- step 2: ruff ----------------

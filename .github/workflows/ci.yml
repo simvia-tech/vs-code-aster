@@ -81,6 +81,13 @@ jobs:
       - name: Build and package
         run: python3 -m nox -s package -v --no-error-on-missing-interpreters
 
+      # The bundled libraries run on every platform and Python version only if they are
+      # pure Python: a compiled module would load on the CI's Python alone.
+      - name: Check the bundled Python libraries are pure Python
+        run: |
+          compiled=$(find python/bundled/libs \( -name '*.so' -o -name '*.pyd' -o -name '*.dylib' \) )
+          if [ -n "$compiled" ]; then echo "Compiled files in python/bundled/libs:"; echo "$compiled"; exit 1; fi
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:

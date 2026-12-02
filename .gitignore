@@ -78,3 +78,5 @@ out-test/
 
 .claude/
 CLAUDE.md
+# Built by `nox -s bundle` (or pip install -t) for packaging and local runs.
+python/bundled/libs/

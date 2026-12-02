@@ -257,8 +257,10 @@
             <span class="pl-4">group_A</span>
           </span>
           <span>
-            Click a group to <strong>highlight</strong> it — the object becomes transparent so the group
-            stands out. Click again to unhighlight.
+            Click a group to <strong>highlight</strong> it — the object becomes transparent so the
+            group stands out. Click again to unhighlight. Then <strong>↑</strong> and
+            <strong>↓</strong> move the highlight to the previous or next group (Settings → Groups to
+            turn this off).
           </span>
 
           <span

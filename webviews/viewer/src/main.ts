@@ -55,6 +55,8 @@ window.addEventListener('message', async (e) => {
         if (s.sidebarSort !== undefined)
           GlobalSettings.Instance.sidebarSort = s.sidebarSort as SidebarSort;
         if (s.groupByKind !== undefined) GlobalSettings.Instance.groupByKind = s.groupByKind;
+        if (s.groupArrowKeys !== undefined)
+          GlobalSettings.Instance.groupArrowKeys = s.groupArrowKeys;
         if (s.groupTransparency !== undefined)
           GlobalSettings.Instance.groupTransparency = s.groupTransparency;
         if (s.showOrientationWidget !== undefined)
@@ -83,6 +85,7 @@ window.addEventListener('message', async (e) => {
           nodeGroupSize: s.nodeGroupSize ?? cur.nodeGroupSize,
           sidebarSort: (s.sidebarSort ?? cur.sidebarSort) as SidebarSort,
           groupByKind: s.groupByKind ?? cur.groupByKind,
+          groupArrowKeys: s.groupArrowKeys ?? cur.groupArrowKeys,
           groupTransparency: s.groupTransparency ?? cur.groupTransparency,
           showOrientationWidget: s.showOrientationWidget ?? cur.showOrientationWidget,
           showBoundingBox: s.showBoundingBox ?? cur.showBoundingBox,

@@ -14,7 +14,7 @@ All commands are in the Command Palette (`Ctrl+Shift+P` / `Cmd+Shift+P`).
 | Restart the LSP server for code_aster | Sidebar | [Troubleshooting](./troubleshooting.md) |
 | Show code_aster catalog info | Sidebar | [code_aster versions](./versions.md) |
 | Select code_aster version (cave) | Status bar chip, sidebar | [code_aster versions](./versions.md) |
-| Run code_aster setup checks | Sidebar Setup group | [Installation](./installation.md#2-guided-setup) |
+| Run code_aster setup checks | Sidebar Setup group | [Installation](./installation.md#3-guided-setup) |
 | Locate code_aster install (native, without cave) | Sidebar Setup group | [Installation](./installation.md#using-an-existing-code_aster-install) |
 | Search code_aster commands | Sidebar title bar | [Sidebar](./sidebar.md#command-browser) |
 | Focus code_aster command browser | Status bar family icon | [Sidebar](./sidebar.md#command-browser) |
@@ -59,7 +59,7 @@ Outside your projects:
 | Path | Content |
 | --- | --- |
 | `~/.cache/vs-code-aster/catalogs/<version>/` | Catalogs extracted from cave images |
-| VS Code's storage folder for the extension, `.venv/` | Python environment of the guided setup |
+| VS Code's storage folder for the extension, `.venv/` | Private Python environment created by earlier versions (still used when present), or when the setup installs ruff |
 
 The extension reads `~/.cave` to know the selected code_aster version. Older layouts (`.visu_data/`, `.vscode-aster-run.log`) are moved to `.vs-code-aster/` automatically.
 

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "meshName": "hexa20",
+  "meshDimension": 3,
+  "groups": {
+    "volumes": [
+      "ALL",
+      "LEFT",
+      "RIGHT"
+    ],
+    "surfaces": [
+      "BOTTOM",
+      "TOP"
+    ],
+    "edges": [],
+    "nodes": [
+      "Extrud\u00e9 c\u00f4t\u00e9",
+      "ORIGIN",
+      "X1"
+    ]
+  }
+}

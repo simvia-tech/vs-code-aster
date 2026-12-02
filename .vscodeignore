@@ -47,6 +47,9 @@ python/data
 python/cmake/**
 python/bundled/.gitkeep
 python/requirements.txt
+# medcoupling-based references for tests/fixtures/med; the extension reads MED files itself.
+python/med2obj.py
+python/mesh_groups.py
 python/datamodel/test/**
 python/lsp/.venv
 python/.venv

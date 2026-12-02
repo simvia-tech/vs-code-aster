@@ -1,6 +1,6 @@
 # Installation
 
-VS Code Aster has three parts to set up: the extension, the Python packages of its language server, and (to run studies) a way to launch code_aster. A guided setup handles the last two.
+VS Code Aster needs the extension itself, a Python 3.10 or later for its language features, and (to run studies) a way to launch code_aster. The language server's libraries ship with the extension: there is nothing to `pip install` for editing.
 
 ## 1. Install the extension
 
@@ -22,39 +22,35 @@ For an offline machine, download `vs-code-aster-<version>.vsix` from the [releas
 
 > WSL users: copy the `.vsix` into the WSL file system first, for example `cp /mnt/c/Users/<you>/Downloads/vs-code-aster-<version>.vsix ~/`.
 
-## 2. Guided setup
+## 2. Python
+
+The language features (completion, hover, diagnostics, formatting) run on **any Python 3.10 or later**, including 3.14. Their libraries ship with the extension, so nothing is installed into your Python. The [mesh viewer](./mesh-viewer.md) and the [study generator](./study-generator.md) need no Python at all.
+
+### How the interpreter is chosen
+
+1. `vs-code-aster.pythonExecutablePath`, when you set it to anything other than the default `python3`.
+2. The private environment created by earlier versions of the extension (`<globalStorage>/.venv`), when it exists.
+3. Otherwise the extension looks for one: the `py` launcher on Windows, then `python3`, `python` and `python3.14` down to `python3.10`. It keeps the first one that is 3.10 or later.
+
+The **Python** row of the [code_aster sidebar](./sidebar.md#setup) shows the interpreter in use and its version. Changing `pythonExecutablePath` restarts the language server on the new interpreter.
+
+If no suitable Python is found, a message offers **Download Python** (python.org) and **Choose interpreter** (the setting). On Windows, the python.org installer adds the `py` launcher the extension looks for.
+
+## 3. Guided setup
 
 The first time in a session that you open a `.comm` or `.export` file, the extension checks what is missing and asks about each item in turn, in this order:
 
-1. **Python packages** of the language server (`numpy`, `pygls==1.3.1`, `medcoupling`). **Install** creates a private virtual environment in the extension's storage folder (`<globalStorage>/.venv`), installs the packages there and sets `vs-code-aster.pythonExecutablePath` to it in your user settings. Your own Python environments are not touched.
+1. **Python**, only if no Python 3.10 or later was found (see above).
 2. **ruff**, the `.comm` formatter. Asked only when `vs-code-aster.formatter` is `ruff`. Optional.
 3. **Docker**. **Install Docker** opens the Docker installation guide. **I have code_aster** runs **Locate code_aster install (native, without cave)** instead (see [Using an existing install](#using-an-existing-code_aster-install)).
 4. **cave**. On Linux and macOS, **Install** opens a terminal named `cave install` that runs the cave install script (it uses `sudo`), and **Show me the command** prints it instead. On Windows, **Open install instructions** opens the cave page.
 5. **A code_aster version**. **Install version…** opens the version picker (see [code_aster versions](./versions.md)).
 
-Each question also offers **Not now** (ask again next session) and **Don't ask again** (remembered). When the run alias is not cave (a native install), the chain stops after ruff, since Docker, cave and images are not needed.
+Each question also offers **Not now** (ask again next session) or **Don't ask again** (remembered). When the run alias is not cave (a native install), the chain stops after ruff, since Docker, cave and images are not needed.
 
 To run the checks again at any time, use **Run code_aster setup checks** from the Command Palette. The **Setup** group of the [code_aster sidebar](./sidebar.md) shows the same checks permanently.
 
-### Python version
-
-The language server and the mesh viewer need Python **3.10 to 3.13**. `medcoupling` has no wheel for Python 3.14+ yet: on 3.14 the setup skips it with a warning, the language server works, but the mesh viewer and the group lists of the study generator are unavailable.
-
-### Using your own Python environment
-
-```bash
-python3 -m venv ~/aster-env
-source ~/aster-env/bin/activate
-pip install numpy pygls==1.3.1 medcoupling
-```
-
-Set `vs-code-aster.pythonExecutablePath` to that interpreter (for example `/home/<you>/aster-env/bin/python`) and reload the window.
-
-How the interpreter is chosen: if `pythonExecutablePath` is anything other than the default `python3`, it is used as is. Otherwise the extension's private environment is used when it exists, and `python3` from your `PATH` as a last resort.
-
-> The mesh conversion and the mesh group reader of the study generator use `pythonExecutablePath` exactly as written. If you rely on the private environment, let the guided setup write the setting for you.
-
-## 3. Running code_aster
+## 4. Running code_aster
 
 The **Run** button executes `<aliasForRun> <file>.export`. Pick one of these setups.
 

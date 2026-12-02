@@ -30,6 +30,8 @@ export interface Settings {
   nodeGroupSize: number;
   sidebarSort: SidebarSort;
   groupByKind: boolean;
+  /** ↑/↓ move the highlight to the previous/next group of the sidebar (issue #54). */
+  groupArrowKeys: boolean;
   groupTransparency: number;
   showOrientationWidget: boolean;
   showBoundingBox: boolean;
@@ -54,6 +56,7 @@ export const settings = writable<Settings>({
   nodeGroupSize: 1,
   sidebarSort: 'natural',
   groupByKind: true,
+  groupArrowKeys: true,
   groupTransparency: 0.2,
   showOrientationWidget: true,
   showBoundingBox: false,

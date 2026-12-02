@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "meshName": "frame",
+  "meshDimension": 1,
+  "groups": {
+    "volumes": [],
+    "surfaces": [],
+    "edges": [
+      "POST",
+      "SPAN"
+    ],
+    "nodes": [
+      "FIXED"
+    ]
+  }
+}

@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { evaluateSetup, isNativeRunAlias, type SetupInput } from '../../src/setupChecks';
 
 const base: SetupInput = {
-  pythonOk: true,
-  pythonMissing: [],
-  pythonMedcouplingUnavailable: false,
+  pythonPath: '/usr/bin/python3',
+  pythonVersion: [3, 12],
+  pythonSupported: true,
   ruffOk: true,
   dockerOk: false,
   caveOk: false,
@@ -29,6 +29,27 @@ describe('isNativeRunAlias', () => {
 });
 
 describe('evaluateSetup', () => {
+  it('reports the Python the language server runs on', () => {
+    const rows = evaluateSetup(base);
+    expect(byLabel(rows, 'Python')).toMatchObject({
+      status: 'ok',
+      passed: true,
+      description: '3.12 (/usr/bin/python3)',
+    });
+  });
+
+  it('flags a missing or too old Python', () => {
+    const missing = evaluateSetup({ ...base, pythonVersion: null, pythonSupported: false });
+    expect(byLabel(missing, 'Python')).toMatchObject({
+      status: 'warn',
+      passed: false,
+      description: 'not found: 3.10 or later needed',
+      action: 'setPythonPath',
+    });
+    const old = evaluateSetup({ ...base, pythonVersion: [3, 8], pythonSupported: false });
+    expect(byLabel(old, 'Python').description).toBe('3.8 is too old: 3.10 or later needed');
+  });
+
   it('flags Docker, cave and the image as warnings for the cave workflow', () => {
     const rows = evaluateSetup(base);
     expect(byLabel(rows, 'Docker')).toMatchObject({ status: 'warn', passed: false });

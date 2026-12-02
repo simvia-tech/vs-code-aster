@@ -1,6 +1,8 @@
 # Test-only Python dependencies. Kept separate from requirements.txt so the
 # bundled libs shipped in the .vsix stay lean (these are never bundled).
 pytest>=9.2.0
+# The real numpy for the catalog tests (the extension runs with or without it).
+numpy
 pytest-cov>=7.1.0
 # Transitive (pytest). Floor set to clear CVE-2022-40896 and CVE-2026-4539.
 pygments>=2.21.0

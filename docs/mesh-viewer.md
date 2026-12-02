@@ -1,6 +1,6 @@
 # Mesh viewer
 
-The mesh viewer displays MED meshes in VS Code with every named group of the file: volume groups (shown as the skin of each 3D sub-domain), face groups, edge groups and node groups. It is built on VTK.js and needs `medcoupling` (Python 3.10 to 3.13).
+The mesh viewer displays MED meshes in VS Code with every named group of the file: volume groups (shown as the skin of each 3D sub-domain), face groups, edge groups and node groups. It is built on VTK.js. The extension reads MED files itself, so the viewer needs no Python and nothing to install, on any platform.
 
 ![The mesh viewer](./assets/viewer-screenshot.png)
 
@@ -27,6 +27,7 @@ The list is kept in sync with `files.associations`, and files with these extensi
 The sidebar lists each loaded mesh (object) with its groups, bucketed by kind (volumes, faces, edges, nodes) or in one list.
 
 - **Highlight**: click a group name. The object it belongs to fades (see Group selection transparency in the settings) so the group stands out. Click again to remove the highlight. **Clear highlighted groups** (the icon button) removes all of them.
+- **Browse with the arrow keys**: after clicking a group, `↑` and `↓` turn it off and highlight the previous or next group of the list, in the order shown (search and filters included). Turn this off with **Arrow keys move between groups** in the Groups tab of the settings, or `vs-code-aster.viewer.groupArrowKeys`.
 - **From the `.comm`**: select a group name in the editor to highlight it. Selecting a mesh name shows that object alone.
 - **Search groups…**: filters the list as you type (case-insensitive).
 - **Select groups to show in sidebar**: opens the "Sidebar groups" popup to choose which groups are listed (**Show all**, **Hide all**, **Reset**).
@@ -60,7 +61,7 @@ A toolbar click changes the current view only. Defaults are set in the viewer se
 The settings popup has four tabs, each with its own reset, and **Reset defaults**:
 
 - **Rendering**: mesh edge display (`edgeMode`, `edgeThresholdMultiplier`), orientation widget, dream background (animated EDF colors behind the mesh).
-- **Groups**: edge group thickness and depth offset, node group size, sidebar order and grouping by kind.
+- **Groups**: edge group thickness and depth offset, node group size, sidebar order, grouping by kind, and browsing with the arrow keys.
 - **Visibility**: opacity of hidden objects, transparency of an object when one of its groups is highlighted.
 - **Toolbar**: default state of the bounding box, wireframe and auto-rotate, default speed and direction.
 

@@ -6,7 +6,7 @@ title: VS Code Aster documentation
 
 ## Where to start
 
-- **New here?** Follow [Installation](/installation): the extension sets up its Python environment for you.
+- **New here?** Follow [Installation](/installation): the language features only need a Python 3.10 or later, which the extension finds by itself.
 - **Writing a study?** See [Editing .comm files](/comm-files), [Editing .export files](/export-files), or let the [study generator](/study-generator) write a first version.
 - **Ready to run?** [Validate the study](/validation), then [run it](/running).
 - **Looking at a mesh?** The [mesh viewer](/mesh-viewer) shows every named group of a `.med` file.
@@ -21,4 +21,4 @@ In VS Code, install [VS Code Aster from the Marketplace](https://marketplace.vis
 code --install-extension simvia.vs-code-aster
 ```
 
-Then open a `.comm` or `.export` file: a short guided setup installs what is missing.
+Then open a `.comm` or `.export` file: completion and diagnostics start right away, on any Python 3.10 or later found on your machine.

@@ -253,8 +253,8 @@
             class="rounded border px-3 py-2 text-xs"
             style="color: var(--vscode-editorWarning-foreground, #cca700); border-color: var(--vscode-editorWarning-foreground, #cca700); background: color-mix(in srgb, var(--vscode-editorWarning-foreground, #cca700) 12%, transparent)"
           >
-            Couldn’t read the mesh groups (is <code>medcoupling</code> installed for the configured Python?).
-            Type group names manually below, or pick another mesh.
+            Couldn’t read the mesh groups (the file may be incomplete, or use element types the
+            extension does not read). Type group names manually below, or pick another mesh.
           </div>
         {:else if initialized && meshGroupCount === 0}
           <div

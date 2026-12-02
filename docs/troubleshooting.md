@@ -14,11 +14,9 @@ Runs go to the `code-aster runner` terminal and to the [run logs](./running.md#r
 
 Run **Restart the LSP server for code_aster** from the Command Palette (or **Restart language server** in the sidebar). If the server cannot start, an "Error starting code_aster language server" message gives the reason. Check in the **code_aster: Language Server** channel that the interpreter is the one you expect.
 
-## Missing Python packages
+## No Python, or a Python that is too old
 
-Run **Run code_aster setup checks**, or look at the **Setup** group of the [sidebar](./sidebar.md#setup). It lists what is missing and offers to install it. See [Installation](./installation.md#2-guided-setup).
-
-If the installation fails, the message offers **Retry**. On systems where pip refuses to install packages ("externally managed environment"), the setup retries with `--user`; you can also create your own virtual environment.
+The language features need a Python 3.10 or later (any later version works, 3.14 included); nothing has to be installed into it. The **Python** row of the [sidebar](./sidebar.md#setup) shows the interpreter in use. If none is found, install Python from python.org (on Windows, keep the `py` launcher option) or set `vs-code-aster.pythonExecutablePath`. See [Installation](./installation.md#2-python).
 
 ## Formatting does nothing
 
@@ -34,7 +32,7 @@ Only `.comm`, `.com` and `.com0` to `.com9` are command files by default. For an
 
 ## The mesh viewer does not open
 
-- `medcoupling` needs Python 3.10 to 3.13. On Python 3.14+ the viewer shows a message saying so: point `vs-code-aster.pythonExecutablePath` to an older interpreter.
+- The viewer reads MED 3 and MED 4 files (HDF5) with points, segments, triangles, quadrangles, tetrahedra, pyramids, prisms and hexahedra, linear or quadratic. Polygons, polyhedra and structured meshes are reported as not supported.
 - A MED file that is still being written, or is corrupt, shows "could not be read" instead of a mesh. Open it again once the run is over.
 - From a `.comm`, the viewer needs a `.export` that declares a MED input (`F mmed … D`). See [Mesh viewer](./mesh-viewer.md#opening-it).
 

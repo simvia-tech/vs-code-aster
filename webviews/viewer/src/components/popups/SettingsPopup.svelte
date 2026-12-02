@@ -151,6 +151,16 @@
     });
   }
 
+  function toggleGroupArrowKeys() {
+    const enabled = !$settings.groupArrowKeys;
+    GlobalSettings.Instance.groupArrowKeys = enabled;
+    settings.update((s) => ({ ...s, groupArrowKeys: enabled }));
+    Controller.Instance.getVSCodeAPI().postMessage({
+      type: 'saveSettings',
+      settings: { groupArrowKeys: enabled },
+    });
+  }
+
   function onGroupTransparencyInput(e: Event) {
     const raw = parseInt((e.target as HTMLInputElement).value, 10);
     const pct = Math.min(raw, 50);
@@ -257,6 +267,7 @@
     nodeGroupSize: 1,
     sidebarSort: 'natural' as SidebarSort,
     groupByKind: true,
+    groupArrowKeys: true,
   };
   const VISIBILITY_DEFAULTS = {
     hiddenObjectOpacity: 0,
@@ -296,6 +307,7 @@
     GlobalSettings.Instance.nodeGroupSize = GROUPS_DEFAULTS.nodeGroupSize;
     GlobalSettings.Instance.sidebarSort = GROUPS_DEFAULTS.sidebarSort;
     GlobalSettings.Instance.groupByKind = GROUPS_DEFAULTS.groupByKind;
+    GlobalSettings.Instance.groupArrowKeys = GROUPS_DEFAULTS.groupArrowKeys;
     settings.update((s) => ({ ...s, ...GROUPS_DEFAULTS }));
     VisibilityManager.Instance.applyEdgeGroupThickness();
     VisibilityManager.Instance.applyEdgeGroupDepthOffset();
@@ -358,6 +370,7 @@
     GlobalSettings.Instance.nodeGroupSize = defaults.nodeGroupSize;
     GlobalSettings.Instance.sidebarSort = defaults.sidebarSort;
     GlobalSettings.Instance.groupByKind = defaults.groupByKind;
+    GlobalSettings.Instance.groupArrowKeys = defaults.groupArrowKeys;
     GlobalSettings.Instance.groupTransparency = defaults.groupTransparency;
     GlobalSettings.Instance.showOrientationWidget = defaults.showOrientationWidget;
     GlobalSettings.Instance.dreamBackground = defaults.dreamBackground;
@@ -630,6 +643,25 @@
               </div>
               <span class="text-xs text-ui-text-secondary">
                 Separate volumes, faces, edges and nodes into distinct sections.
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <Toggle
+              checked={$settings.groupArrowKeys}
+              onclick={toggleGroupArrowKeys}
+              ariaLabel="Arrow keys move between groups"
+            />
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-medium">Arrow keys move between groups</span>
+                {@render tip(
+                  'After clicking a group, ↑ and ↓ highlight the previous or next group of the sidebar instead (the current one is turned off).'
+                )}
+              </div>
+              <span class="text-xs text-ui-text-secondary">
+                Browse groups one by one with ↑ and ↓.
               </span>
             </div>
           </div>

@@ -1,0 +1,20 @@
+# med2obj-version: 4
+# elements: 4
+# nodes: 5
+v 0.0 0.0 0.0
+v 1.0 0.0 0.0
+v 2.0 0.0 0.0
+v 2.0 1.0 0.0
+v 2.0 1.0 1.0
+l 1 2
+l 2 3
+l 3 4
+l 4 5
+eg POST
+l 3 4
+l 4 5
+eg SPAN
+l 1 2
+l 2 3
+ng FIXED
+p 1

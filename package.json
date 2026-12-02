@@ -338,7 +338,7 @@
           "order": 2,
           "type": "string",
           "default": "python3",
-          "markdownDescription": "Specifies the python executable used to run the language server."
+          "markdownDescription": "Python executable that runs the language server (3.10 or later; its libraries ship with the extension, nothing to install). Leave `python3` to let the extension find one: the `py` launcher on Windows, then `python3` and `python`."
         },
         "vs-code-aster.formatter": {
           "order": 2.6,
@@ -448,6 +448,12 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Bucket groups by kind in the mesh viewer sidebar (volumes, then faces, then edges, then nodes). When disabled, all groups of an object are shown in a single list sorted by `#vs-code-aster.viewer.sidebarSort#`."
+        },
+        "vs-code-aster.viewer.groupArrowKeys": {
+          "order": 21,
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "In the mesh viewer, after clicking a group, `↑` and `↓` highlight the previous or next group of the sidebar instead."
         },
         "vs-code-aster.viewer.showOrientationWidget": {
           "order": 16,
@@ -570,6 +576,7 @@
   },
   "dependencies": {
     "@kitware/vtk.js": "^38.1.0",
+    "h5wasm": "^0.10.3",
     "tailwindcss": "^4.1.17",
     "uuid": "^14.0.0"
   },

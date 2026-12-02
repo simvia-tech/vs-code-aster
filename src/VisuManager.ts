@@ -1,14 +1,14 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
-import { spawn } from 'child_process';
 import { sendTelemetry, TelemetryType } from './telemetry';
 import { WebviewVisu } from './WebviewVisu';
 import { TextDecoder } from 'util';
 import { getMeshCacheDir } from './projectPaths';
-import { medcouplingUnavailable, pythonVersion } from './PythonEnv';
+import { convertMedToObj } from './med/medClient';
+import { MED2OBJ_VERSION } from './med/version';
 
-const EXPECTED_MED2OBJ_VERSION = 4;
+const EXPECTED_MED2OBJ_VERSION = MED2OBJ_VERSION;
 
 function readObjVersion(objFilePath: string): number | null {
   try {
@@ -384,34 +384,18 @@ export async function getObjFiles(medFiles: string[]): Promise<vscode.Uri[]> {
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
 
-      if (msg.includes("No module named 'medcoupling'")) {
-        const python = vscode.workspace
-          .getConfiguration('vs-code-aster')
-          .get<string>('pythonExecutablePath', 'python3');
-        const v = await pythonVersion(python);
-        if (medcouplingUnavailable(v)) {
-          vscode.window.showErrorMessage(
-            `Your Python (${v?.[0]}.${v?.[1]}) has no prebuilt medcoupling wheel — ` +
-              'medcoupling ships wheels for Python 3.10–3.13 only. ' +
-              'Point "vs-code-aster.pythonExecutablePath" at a Python 3.10–3.13 interpreter ' +
-              'with medcoupling installed to use the mesh viewer.'
-          );
-        } else {
-          vscode.window.showErrorMessage(
-            "Python module 'medcoupling' is not installed. " +
-              'Please install it by running `pip install medcoupling` in your Python environment, then retry.'
-          );
-        }
-      } else if (/unreadable by MED file|impossible to read anything/i.test(msg)) {
+      if (
+        /could not be read as an HDF5\/MED file|no mesh found|truncated|unable to open|file signature/i.test(
+          msg
+        )
+      ) {
         vscode.window.showErrorMessage(
           `${path.basename(mmedFilePath)} could not be read — the file may be incomplete ` +
             '(still being written) or corrupt. If a simulation or file copy is still running, ' +
             'wait for it to finish and try again.'
         );
       } else {
-        vscode.window.showErrorMessage(
-          `Error while searching for .obj file: ${(err as Error).message}`
-        );
+        vscode.window.showErrorMessage(`Could not display ${path.basename(mmedFilePath)}: ${msg}`);
       }
     }
   }
@@ -419,93 +403,17 @@ export async function getObjFiles(medFiles: string[]): Promise<vscode.Uri[]> {
 }
 
 /**
- * Generates a .obj file from a .med file by calling the med2obj.py Python script.
- * @param medFilePath Path to the input .med file
- * @param objFilePath Path to the output .obj file
+ * Generates the viewer's .obj from a .med file, in a worker thread (src/med/).
+ * Writes to a temp file and renames on success, so a failed conversion never leaves a
+ * truncated .obj that passes the cache check.
  */
-const MED2OBJ_TIMEOUT_MS = 120_000;
-
 async function generateObjFromMed(medFilePath: string, objFilePath: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const scriptPath = path.join(__dirname, '..', 'python', 'med2obj.py');
-
-    console.log(
-      `[generateObjFromMed] Executing: python ${scriptPath} ${medFilePath} ${objFilePath}`
-    );
-
-    const config = vscode.workspace.getConfiguration('vs-code-aster');
-    const pythonExecutablePath = config.get<string>('pythonExecutablePath', 'python3');
-
-    // Write to a temp file and rename on success, so a killed or crashed
-    // conversion never leaves a truncated .obj that passes the cache check.
-    const tmpPath = `${objFilePath}.tmp`;
-    const discardTmp = () => fs.rmSync(tmpPath, { force: true });
-
-    const process = spawn(pythonExecutablePath, [scriptPath, '-i', medFilePath, '-o', tmpPath], {
-      cwd: path.dirname(medFilePath),
-    });
-
-    let stderr = '';
-    let settled = false;
-
-    const timer = setTimeout(() => {
-      if (settled) {
-        return;
-      }
-      settled = true;
-      process.kill();
-      discardTmp();
-      console.error(`[generateObjFromMed] Timed out after ${MED2OBJ_TIMEOUT_MS / 1000}s`);
-      reject(
-        new Error(
-          `Mesh conversion timed out after ${MED2OBJ_TIMEOUT_MS / 1000} seconds. ` +
-            'The process may have crashed silently (e.g. unsupported CPU instruction). ' +
-            'Check that medcoupling is installed and works on this machine.'
-        )
-      );
-    }, MED2OBJ_TIMEOUT_MS);
-
-    process.stderr.on('data', (data) => {
-      stderr += data.toString();
-      console.log(`[generateObjFromMed] stderr: ${data}`);
-    });
-
-    process.on('error', (err: NodeJS.ErrnoException) => {
-      if (settled) {
-        return;
-      }
-      settled = true;
-      clearTimeout(timer);
-      discardTmp();
-      console.error(`[generateObjFromMed] Process error: ${err.message}`);
-      if (err.code === 'ENOENT') {
-        reject(
-          new Error(
-            `Python executable not found: "${pythonExecutablePath}". ` +
-              `Please update the "vs-code-aster.pythonExecutablePath" setting.`
-          )
-        );
-      } else {
-        reject(new Error(`Failed to generate .obj file: ${err.message}`));
-      }
-    });
-
-    process.on('close', (code) => {
-      if (settled) {
-        return;
-      }
-      settled = true;
-      clearTimeout(timer);
-      if (code === 0) {
-        fs.renameSync(tmpPath, objFilePath);
-        console.log(`[generateObjFromMed] Successfully generated: ${objFilePath}`);
-        resolve();
-      } else {
-        discardTmp();
-        const errorMsg = `med2obj.py exited with code ${code}. ${stderr}`;
-        console.error(`[generateObjFromMed] ${errorMsg}`);
-        reject(new Error(errorMsg));
-      }
-    });
-  });
+  const tmpPath = `${objFilePath}.tmp`;
+  try {
+    await convertMedToObj(medFilePath, tmpPath);
+    fs.renameSync(tmpPath, objFilePath);
+  } catch (err) {
+    fs.rmSync(tmpPath, { force: true });
+    throw err;
+  }
 }

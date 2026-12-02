@@ -6,6 +6,7 @@
   import VolumeIcon from '../../../../shared/components/icons/VolumeIcon.svelte';
   import EdgeIcon from '../../../../shared/components/icons/EdgeIcon.svelte';
   import type { GroupKind } from '../../lib/data/Group';
+  import { currentGroup } from '../../lib/interaction/groupArrowKeys';
 
   let {
     objectKey,
@@ -28,6 +29,8 @@
 
   function handleClick() {
     VisibilityManager.Instance.setVisibility(fullKey);
+    // Starting point for browsing with ↑/↓ (groupArrowKeys.ts).
+    currentGroup.set(fullKey);
   }
 </script>
 
@@ -40,6 +43,7 @@
       ? 'font-weight: 600;'
       : ''}"
     onclick={handleClick}
+    data-group-key={fullKey}
   >
     <span class="absolute left-1.5 top-1">
       {#if kind === 'face'}

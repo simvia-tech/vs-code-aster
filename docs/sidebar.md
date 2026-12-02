@@ -10,13 +10,13 @@ Titled **Setup (n/5)** with the number of checks passed. It sits at the top whil
 
 | Row | What it checks |
 | --- | --- |
-| Python LSP dependencies | `numpy`, `pygls` and `medcoupling` in the interpreter of the language server |
+| Python | a Python 3.10 or later for the language server, with its path and version |
 | ruff (formatter) | `ruff` for `.comm` formatting (optional, never counted as a failure) |
 | Docker | Docker is installed and running |
 | cave | cave is on the `PATH` |
 | code_aster version | a code_aster version or catalog is available |
 
-Each row shows its status and acts on click: it runs **Run code_aster setup checks**, opens the version picker, or runs **Locate code_aster install (native, without cave)**, depending on what is missing. With a native run alias, the Docker, cave and image rows show "not needed". See [Installation](./installation.md#2-guided-setup).
+Each row shows its status and acts on click: it opens the `pythonExecutablePath` setting, runs **Run code_aster setup checks**, opens the version picker, or runs **Locate code_aster install (native, without cave)**, depending on the row and what is missing. With a native run alias, the Docker, cave and image rows show "not needed". See [Installation](./installation.md#3-guided-setup).
 
 ## Quick actions
 

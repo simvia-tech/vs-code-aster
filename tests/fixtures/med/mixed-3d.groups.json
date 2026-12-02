@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "meshName": "mixed",
+  "meshDimension": 3,
+  "groups": {
+    "volumes": [
+      "CAPS",
+      "HEX"
+    ],
+    "surfaces": [
+      "BASE",
+      "FIN"
+    ],
+    "edges": [
+      "BEAM"
+    ],
+    "nodes": [
+      "LONELY",
+      "TIP"
+    ]
+  }
+}

@@ -237,8 +237,8 @@ export default function Home({ version }: { version: string }) {
               <Pill color="green">Recommended</Pill>
               <h3 className="text-2xl font-medium text-edf-bleu-fonce">From the Marketplace</h3>
               <p className="text-edf-noir">
-                Install it from the Marketplace, then open a <Mono>.comm</Mono> or <Mono>.export</Mono> file. A short
-                guided setup installs the Python packages it needs in a private environment.
+                Install it from the Marketplace, then open a <Mono>.comm</Mono> or <Mono>.export</Mono> file. The language
+                features work with any Python 3.10 or later, found by the extension, with nothing to install.
               </p>
               <LinkButton href={MARKETPLACE} external>
                 Install from the Marketplace
@@ -257,7 +257,7 @@ export default function Home({ version }: { version: string }) {
                 Releases on GitHub
               </LinkButton>
               <p className="text-sm text-edf-gris-fonce">
-                Needs Python 3.10 to 3.13 for the language server and the mesh viewer. See the{" "}
+                Needs a Python 3.10 or later for the language features; the mesh viewer needs none. See the{" "}
                 <a className={textLink} href={`${DOCS}installation`}>
                   installation guide
                 </a>

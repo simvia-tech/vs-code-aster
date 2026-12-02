@@ -27,11 +27,11 @@ export async function pickMeshFile(): Promise<string | undefined> {
 
 export interface GroupsResult {
   groups: MeshGroups;
-  /** False when the groups could not be read (no Python / medcoupling / bad mesh). */
+  /** False when the groups could not be read (unreadable or unsupported mesh). */
   available: boolean;
 }
 
-/** Read the mesh groups via mesh_groups.py, with progress and a graceful fallback. */
+/** Read the mesh groups (src/med/), with progress and a graceful fallback. */
 export async function readGroups(medPath: string): Promise<GroupsResult> {
   try {
     const result = await vscode.window.withProgress(
