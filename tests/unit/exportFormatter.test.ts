@@ -57,6 +57,25 @@ describe('formatExportContent', () => {
     expect(out).not.toContain('\r');
   });
 
+  it('leaves one space between the fields of every line, but not inside comments', () => {
+    const out = formatExportContent(
+      [
+        'P   time_limit    60',
+        'F   comm   a.comm   D   1',
+        'F       text     whatever    6666',
+        'A   args   -x',
+        '#   my   comment',
+      ].join('\n'),
+      'a.export',
+      false
+    );
+    expect(out).toContain('P time_limit 60\n');
+    expect(out).toContain('F comm a.comm D 1\n');
+    expect(out).toContain('F text whatever 6666');
+    expect(out).toContain('A args -x');
+    expect(out).toContain('#   my   comment');
+  });
+
   it('routes malformed F-lines to the unknown section', () => {
     const out = formatExportContent('F comm case.comm X 1'); // invalid IO flag
     expect(out).toContain('# Unknown lines');
