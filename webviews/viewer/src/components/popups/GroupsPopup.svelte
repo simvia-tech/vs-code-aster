@@ -117,9 +117,9 @@
         <div class="break-inside-avoid flex flex-col space-y-1.5 mb-5">
           <div class="flex items-center justify-between pb-1 border-b border-ui-border">
             <div class="flex items-center gap-1.5">
-              <span style="color: {colorCss(obj.color)}"
-                ><ObjectIcon class="size-4 shrink-0" /></span
-              >
+              <span style="color: {colorCss(obj.color)}">
+                <ObjectIcon class="size-4 shrink-0" />
+              </span>
               <span class="font-semibold text-sm">{obj.name}</span>
             </div>
             <button
@@ -141,9 +141,9 @@
               {:else}
                 <NodeIcon class="size-3.5 shrink-0" />
               {/if}
-              <span class="text-xs truncate -translate-y-px grow" title={group.name}
-                >{group.name}</span
-              >
+              <span class="text-xs truncate -translate-y-px grow" title={group.name}>
+                {group.name}
+              </span>
 
               <Toggle
                 checked={isVisible(obj.key, group.name)}

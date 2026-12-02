@@ -514,8 +514,10 @@
               <button
                 type="button"
                 class="cursor-pointer rounded px-2 py-0.5 text-ui-link underline hover:bg-ui-elem-hover hover:no-underline"
-                onclick={browseMesh}>Browse…</button
+                onclick={browseMesh}
               >
+                Browse…
+              </button>
             </span>
           </div>
           <label class="flex items-center justify-between gap-2 text-sm">

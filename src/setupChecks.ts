@@ -7,11 +7,7 @@
 export type SetupStatus = 'ok' | 'warn' | 'info';
 
 export type SetupAction =
-  | 'runSetup'
-  | 'installVersion'
-  | 'selectVersion'
-  | 'setCatalogPath'
-  | 'setRunAlias';
+  'runSetup' | 'installVersion' | 'selectVersion' | 'setCatalogPath' | 'setRunAlias';
 
 export interface SetupInput {
   pythonOk: boolean;

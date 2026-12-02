@@ -716,8 +716,7 @@ export class SidebarProvider implements vscode.TreeDataProvider<Item> {
 
 function settingScope(
   inspection:
-    | { globalValue?: unknown; workspaceValue?: unknown; workspaceFolderValue?: unknown }
-    | undefined
+    { globalValue?: unknown; workspaceValue?: unknown; workspaceFolderValue?: unknown } | undefined
 ): string {
   if (!inspection) {
     return 'scope: default';
