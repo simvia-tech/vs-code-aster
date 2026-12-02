@@ -33,6 +33,8 @@ from validators import (
     find_keyword,
     is_bare_identifier,
     simp_defaults,
+    typed_context,
+    visible_keywords,
 )
 
 _UNITE_RE = re.compile(r"\bUNITE\s*=\s*(\d+)")
@@ -117,7 +119,7 @@ class ValidationManager:
             row = self._check_command(lines, ci, cata, var_index, diagnostics)
             rows.append(row)
 
-        io_rows, io_diags = self._check_io(lines, commands, export_text)
+        io_rows, io_diags = self._check_io(lines, commands, export_text, cata, var_index)
         diagnostics.extend(io_diags)
 
         return {
@@ -309,18 +311,22 @@ class ValidationManager:
 
     # ----------------------------------------------------------- I/O level
 
-    def _comm_units(self, lines, commands) -> dict[int, list[dict]]:
+    def _comm_units(self, lines, commands, cata=None, var_index=None) -> dict[int, list[dict]]:
         """Map unit -> list of `{command, direction, line, col_start, col_end}`
-        occurrences found via literal `UNITE=<int>` in each command body."""
+        occurrences found via literal `UNITE=<int>` in each command body, or, when a
+        command has none, the unit its catalog uses by default (`LIRE_MAILLAGE` reads
+        unit 20, `IMPR_RESU` in MED writes unit 80...)."""
         units: dict[int, list[dict]] = {}
         for ci in commands:
             start = ci.start_line - 1
             end = ci.zone_end
+            found = False
             for li in range(start, min(end, len(lines))):
                 line = lines[li]
                 # Ignore comments.
                 code = line.split("#", 1)[0]
                 for m in _UNITE_RE.finditer(code):
+                    found = True
                     unit = int(m.group(1))
                     units.setdefault(unit, []).append(
                         {
@@ -331,12 +337,51 @@ class ValidationManager:
                             "col_end": m.end(1),
                         }
                     )
+            if found or cata is None:
+                continue
+            default_unit = self._default_unit(cata, ci, var_index or {})
+            if default_unit is not None and 0 <= start < len(lines):
+                col = max(0, lines[start].find(ci.name))
+                units.setdefault(default_unit, []).append(
+                    {
+                        "command": ci.name,
+                        "direction": _command_unit_direction(ci.name),
+                        "line": start,
+                        "col_start": col,
+                        "col_end": col + len(ci.name),
+                        "implicit": True,
+                    }
+                )
         return units
 
-    def _check_io(self, lines, commands, export_text):
+    @staticmethod
+    def _default_unit(cata, ci, var_index) -> int | None:
+        """The catalog default of the command's top-level `UNITE`, in the BLOC the
+        typed keywords select (`FORMAT="MED"`...), or None."""
+        try:
+            cmd_obj = cata.get_command_obj(ci.name)
+            if cmd_obj is None:
+                return None
+
+            def resolve(name):
+                try:
+                    return cata.get_command_obj(name)
+                except Exception:
+                    return None
+
+            context = typed_context(cmd_obj.definition, ci.parsed_params or {}, var_index, resolve)
+            for name, kwd in visible_keywords(cmd_obj.definition, context):
+                if name == "UNITE":
+                    default = kwd.definition.get("defaut")
+                    return default if isinstance(default, int) else None
+        except Exception:
+            return None
+        return None
+
+    def _check_io(self, lines, commands, export_text, cata=None, var_index=None):
         rows: list[dict] = []
         diagnostics: list[dict] = []
-        comm_units = self._comm_units(lines, commands)
+        comm_units = self._comm_units(lines, commands, cata, var_index or {})
         export_files = parse_export(export_text)
         export_by_unit: dict[int, object] = {}
         for ef in export_files:
@@ -357,6 +402,10 @@ class ValidationManager:
                         comm_dir = o["direction"]
                         break
 
+            if occ and ef is None and all(o.get("implicit") for o in occ):
+                # Only a catalog default unit (e.g. IMPR_TABLE writing unit 8): not
+                # declaring that file is allowed, so nothing to report.
+                continue
             if occ and ef is None:
                 # Used in .comm but missing from .export.
                 if has_export:

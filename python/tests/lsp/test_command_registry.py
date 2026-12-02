@@ -113,3 +113,22 @@ def test_parse_keyword_positions_top_level_only():
     kw = {p.name for p in positions}
     assert "MODELE" in kw
     assert "CHAM_MATER" in kw
+
+
+def test_parse_keyword_positions_with_spaces_around_equals():
+    """`KEY = value` is valid Python and common in hand-written files."""
+    text = 'chmat = AFFE_MATERIAU(MAILLAGE = mesh, AFFE = _F(TOUT="OUI", MATER=steel))'
+    reg = build(text)
+    cmd = next(iter(reg.commands.values()))
+    positions = {p.name: p for p in reg.parse_keyword_positions(text.split("\n"), cmd)}
+    assert set(positions) == {"MAILLAGE", "AFFE"}
+    assert positions["MAILLAGE"].value == "mesh"
+    assert positions["AFFE"].name_col_start == text.index("AFFE =")
+    # A comparison is not a keyword.
+    text = "x = FORMULE(VALE='a == b', NOM_PARA='a')"
+    reg = build(text)
+    cmd = next(iter(reg.commands.values()))
+    assert {p.name for p in reg.parse_keyword_positions(text.split("\n"), cmd)} == {
+        "VALE",
+        "NOM_PARA",
+    }

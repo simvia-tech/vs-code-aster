@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-02
+
+Fixes the extension's page in VS Code's Extensions view, which failed to load for 1.15.0.
+
+### Fixed
+
+- **Extensions view**: the page of 1.15.0 failed to open ("Failed to fetch"): the Marketplace CDN rejected the cross-origin check for that version's manifest. This version republishes it, with only ASCII characters in the setting descriptions.
+- **Language server: keywords written with spaces around `=`** (`AFFE = _F(...)`, `FORMAT = "MED"`) were not recognised: they raised false "requires keyword" errors and their values were not checked.
+- **Validate Current Study: default file units**: a command without `UNITE=` now counts the unit its catalog uses by default (`LIRE_MAILLAGE` reads unit 20, `IMPR_RESU` in MED writes unit 80), so the matching `.export` files are no longer reported as unused. A default unit with no file in the `.export` (such as `IMPR_TABLE` writing unit 8) is not reported either.
+- **Quick fixes for a value that is not allowed** now offer the closest allowed value first (`"MDE"`: `'MED'`, before the catalog order).
+
 ## [1.15.0] - 2026-12-02
 
 Installing gets much simpler: the language server runs on any Python 3.10 or later with nothing to `pip install`, and the mesh viewer and study generator need no Python at all. Also: 1D meshes in the viewer (#46), arrow keys to browse groups (#54), export form and run log fixes, and cleared npm advisories.

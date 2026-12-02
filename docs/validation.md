@@ -24,12 +24,12 @@ Concepts declared with `CO("name")` are understood. Keywords inside `_F(...)` ar
 
 ## Checks between the .comm and the .export
 
-For every literal `UNITE=<number>` of the `.comm`:
+For every `UNITE=<number>` of the `.comm` (or, when a command has none, the unit it uses by default: 20 for `LIRE_MAILLAGE`, 80 for `IMPR_RESU` in MED...):
 
 - the unit is declared in the `.export`;
 - its direction matches: `LIRE_*` and `PRE_*` commands read (input `D`), `IMPR_*` commands write (output `R`).
 
-And for every file of the `.export`, the unit is used in the `.comm`. Unit 0 and the `comm` and `mess` files are implicit and never reported.
+And for every file of the `.export`, the unit is used in the `.comm`. Unit 0 and the `comm` and `mess` files are implicit and never reported. A default unit with no file in the `.export` (such as `IMPR_TABLE` writing unit 8) is allowed and not reported.
 
 ## Messages
 

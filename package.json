@@ -1,7 +1,7 @@
 {
   "name": "vs-code-aster",
   "displayName": "VS Code Aster",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "description": "VS Code extension for code_aster",
   "publisher": "simvia",
   "license": "GPL-3.0",
@@ -453,7 +453,7 @@
           "order": 21,
           "type": "boolean",
           "default": true,
-          "markdownDescription": "In the mesh viewer, after clicking a group, `↑` and `↓` highlight the previous or next group of the sidebar instead."
+          "markdownDescription": "In the mesh viewer, after clicking a group, the Up and Down arrow keys highlight the previous or next group of the sidebar instead."
         },
         "vs-code-aster.viewer.showOrientationWidget": {
           "order": 16,
