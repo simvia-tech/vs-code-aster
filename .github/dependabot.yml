@@ -9,10 +9,10 @@ updates:
       github-actions:
         patterns: ["*"]
 
-  # npm: the extension and its webviews (one package.json at the root).
-  # One weekly PR for every update; security fixes still arrive as soon as published.
+  # npm: the extension and its webviews (/), the landing page and the docs site.
+  # One weekly PR per project for every update; security fixes still arrive as soon as published.
   - package-ecosystem: npm
-    directory: /
+    directories: ["/", "/site", "/docs-site"]
     schedule:
       interval: weekly
     groups:

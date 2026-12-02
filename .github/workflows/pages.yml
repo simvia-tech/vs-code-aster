@@ -1,0 +1,64 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'docs-site/**'
+      - 'docs/**'
+      - 'package.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write  # nosemgrep: OIDC permission that actions/deploy-pages needs, not a stored token
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
+        with:
+          version: 11
+
+      - name: Build the landing page
+        working-directory: site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Build the docs
+        working-directory: docs-site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Assemble the site (landing at /, docs under /docs)
+        run: |
+          mkdir _site
+          cp -r site/out/. _site/
+          cp -r docs-site/dist/vs-code-aster/docs _site/docs
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: '_site'
+      - id: deployment
+        uses: actions/deploy-pages@v5

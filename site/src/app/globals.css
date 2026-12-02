@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* Tokens copied from @simvia/simvia-react-lib (src/lib/tailwind/theme.css, v2.7.3).
+   The package is private, so the site carries the tokens it uses, not the components (see components/ui.tsx). */
+@theme {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-soft: var(--font-soft), var(--font-body), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-edf-orange-fonce: rgb(214, 67, 10);
+  --color-edf-orange-moyen: rgb(255, 134, 29);
+  --color-edf-orange-clair: rgb(255, 178, 16);
+  --color-edf-vert-fonce: rgb(50, 100, 31);
+  --color-edf-vert-moyen: rgb(136, 217, 16);
+  --color-edf-vert-clair: rgb(192, 228, 16);
+  --color-edf-bleu-fonce: rgb(0, 26, 112);
+  --color-edf-bleu-moyen: rgb(16, 87, 200);
+  --color-edf-bleu-action: rgb(0, 91, 255);
+  --color-edf-bleu-clair: rgb(16, 137, 255);
+  --color-edf-orange-texte: rgb(174, 74, 0);
+  --color-edf-vert-texte: rgb(27, 78, 6);
+  --color-edf-rouge-texte: rgb(185, 34, 1);
+  --color-ambre-texte: rgb(107, 69, 0);
+  --color-sarcelle-texte: rgb(11, 95, 88);
+  --color-violet-texte: rgb(91, 42, 140);
+  --color-magenta-texte: rgb(143, 26, 85);
+  --color-sable-texte: rgb(92, 61, 30);
+  --color-edf-noir: rgb(51, 51, 51);
+  --color-edf-gris-fonce: rgb(102, 102, 102);
+  --color-edf-slate: rgb(248, 247, 247);
+  --color-edf-gris-moyen: rgb(224, 224, 224);
+  --color-edf-gris-clair: rgb(248, 247, 247);
+  --color-edf-blanc: rgb(255, 255, 255);
+  --color-edf-pastille-orange: rgb(255, 232, 208);
+  --color-edf-pastille-orange-fonce: rgb(249, 227, 218);
+  --color-edf-pastille-bleu: rgb(219, 230, 247);
+  --color-edf-pastille-bleu-2: rgb(183, 205, 239);
+  --color-edf-pastille-bleu-3: rgb(197, 202, 221);
+  --color-edf-pastille-bleu-fonce: rgb(227, 227, 236);
+  --color-edf-pastille-vert: rgb(226, 238, 221);
+  --color-edf-pastille-vert-2: rgb(194, 222, 181);
+  --color-edf-pastille-vert-3: rgb(162, 195, 147);
+  --color-edf-pastille-noir: rgb(235, 235, 235);
+  --color-edf-pastille-noir-2: rgb(214, 214, 214);
+  --color-edf-pastille-rouge: rgb(255, 227, 221);
+  --color-pastille-ambre: rgb(255, 230, 154);
+  --color-pastille-sarcelle: rgb(191, 232, 226);
+  --color-pastille-violet: rgb(226, 210, 245);
+  --color-pastille-magenta: rgb(249, 205, 228);
+  --color-pastille-sable: rgb(232, 220, 203);
+  --color-edf-succes-tres-fonce: rgb(27, 78, 6);
+  --color-edf-succes-fonce: rgb(47, 107, 21);
+  --color-edf-succes-moyen: rgb(194, 222, 181);
+  --color-edf-succes-clair: rgb(226, 238, 221);
+  --color-edf-danger-tres-fonce: rgb(153, 27, 0);
+  --color-edf-danger-fonce: rgb(185, 34, 1);
+  --color-edf-danger-moyen: rgb(255, 200, 189);
+  --color-edf-danger-clair: rgb(255, 227, 221);
+  --color-edf-vigilance-tres-fonce: rgb(124, 52, 0);
+  --color-edf-vigilance-fonce: rgb(174, 74, 0);
+  --color-edf-vigilance-moyen: rgb(255, 211, 172);
+  --color-edf-vigilance-clair: rgb(255, 232, 208);
+  --color-edf-neutre-tres-fonce: rgb(35, 42, 67);
+  --color-edf-neutre-fonce: rgb(70, 83, 135);
+  --color-edf-neutre-moyen: rgb(197, 202, 221);
+  --color-edf-neutre-clair: rgb(227, 227, 236);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-edf-blanc);
+  color: var(--color-edf-noir);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-edf-bleu-action);
+  outline-offset: 2px;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}

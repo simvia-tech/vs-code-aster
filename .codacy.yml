@@ -1,0 +1,9 @@
+# Codacy configuration. While this file exists on the default branch, the ignore rules
+# of the Codacy UI no longer apply: every exclusion lives here.
+# Paths use Java glob syntax, relative to the repository root.
+exclude_paths:
+  # Generated lockfiles, not code. Package names such as `comma-separated-tokens`
+  # trip the "hardcoded tokens" rule. Vulnerable dependencies are reported by
+  # Dependabot and by osv-scanner in the quality reports, which read the lockfiles directly.
+  - "package-lock.json"
+  - "**/pnpm-lock.yaml"
