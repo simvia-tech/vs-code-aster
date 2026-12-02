@@ -24,12 +24,12 @@ Concepts declared with `CO("name")` are understood. Keywords inside `_F(...)` ar
 
 ## Checks between the .comm and the .export
 
-For every literal `UNITE=<number>` of the `.comm`:
+For every `UNITE=<number>` of the `.comm` (or, when a command has none, the unit it uses by default: 20 for `LIRE_MAILLAGE`, 80 for `IMPR_RESU` in MED...):
 
 - the unit is declared in the `.export`;
 - its direction matches: `LIRE_*` and `PRE_*` commands read (input `D`), `IMPR_*` commands write (output `R`).
 
-And for every file of the `.export`, the unit is used in the `.comm`. Unit 0 and the `comm` and `mess` files are implicit and never reported.
+And for every file of the `.export`, the unit is used in the `.comm`. Unit 0 and the `comm` and `mess` files are implicit and never reported. A default unit with no file in the `.export` (such as `IMPR_TABLE` writing unit 8) is allowed and not reported.
 
 ## Messages
 
@@ -55,3 +55,5 @@ A **Validation: `<file>`** tab opens beside the editor with:
 - **Findings**: every issue written out in words, sorted by severity then line. Click one (or press Enter) to jump to the line.
 
 When everything passes, the report says "No issues detected".
+
+While the report is open, it updates by itself as you edit the `.comm` or the `.export` (half a second after you stop typing, saved or not, and when the `.export` is saved from the form), together with the Problems panel. Closing the report stops the updates.

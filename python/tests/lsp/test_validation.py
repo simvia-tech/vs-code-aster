@@ -186,3 +186,29 @@ def test_input_output_direction_mismatch():
     assert "20" in mism["message"]
     io = {r["unit"]: r for r in report["io"]}
     assert io[20]["status"] == "error"
+
+
+# --------------------------------------------------------------- default units
+
+
+def test_default_units_count_as_used():
+    """Without UNITE=, LIRE_MAILLAGE reads unit 20 and IMPR_RESU (MED) writes unit 80."""
+    comm = VALID_COMM.replace(
+        "LIRE_MAILLAGE(UNITE=20, FORMAT='MED')", "LIRE_MAILLAGE(FORMAT='MED')"
+    ).replace("IMPR_RESU(UNITE=80, FORMAT='MED',", "IMPR_RESU(FORMAT='MED',")
+    report = _mgr().validate_study(comm, VALID_EXPORT)
+    assert "io-unused-export" not in _codes(report)
+    statuses = {r["unit"]: r["status"] for r in report["io"]}
+    assert statuses[20] == "ok"
+    assert statuses[80] == "ok"
+
+
+def test_default_unit_without_export_file_is_not_an_error():
+    """IMPR_TABLE writes unit 8 by default; not declaring it in the export is allowed."""
+    comm = VALID_COMM.replace(
+        "FIN()",
+        "tab = CREA_TABLE(LISTE=_F(PARA='X', LISTE_R=(1.0,)))\nIMPR_TABLE(TABLE=tab)\nFIN()",
+    )
+    report = _mgr().validate_study(comm, VALID_EXPORT)
+    assert "io-missing-export" not in _codes(report)
+    assert 8 not in {r["unit"] for r in report["io"]}

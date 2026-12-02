@@ -326,7 +326,8 @@ class DiagnosticsManager:
             code=CODE_VALUE_NOT_IN_INTO,
             source="code_aster",
             message=f"`{shown}` is not allowed for `{pair.name}`. Allowed: {rendered}.",
-            data={"keyword": pair.name, "allowed": [str(v) for v in into]},
+            # Closest allowed values first: the first one is the preferred quick fix.
+            data={"keyword": pair.name, "allowed": closest_first(shown, into)},
         )
 
     def _diag_required_missing(self, lines, ci, required: str) -> Diagnostic:
@@ -479,6 +480,13 @@ def nearest(target: str, candidates, n: int = 3) -> list[str]:
     cutoff = max(2, len(target) // 2)
     out = [c for d, c in scored if d <= cutoff][:n]
     return out
+
+
+def closest_first(value: str, allowed) -> list[str]:
+    """All allowed values as strings, the closest to `value` first (stable)."""
+    target = str(value).strip().strip("'\"").upper()
+    values = [str(v) for v in allowed]
+    return sorted(values, key=lambda v: _levenshtein(target, v.upper()))
 
 
 def _levenshtein(a: str, b: str) -> int:

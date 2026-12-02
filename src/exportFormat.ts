@@ -97,24 +97,26 @@ export function formatExportContent(text: string, filename?: string, autoComment
       continue;
     }
     const tokens = trimmed.split(/\s+/);
+    // Fields are separated by whitespace: one space between them.
+    const normalized = tokens.join(' ');
     const head = tokens[0];
     const isValidFR =
       (head === 'F' || head === 'R') && tokens.length === 5 && VALID_IO_FLAGS.has(tokens[3] ?? '');
     if (head === 'P' && tokens.length >= 2) {
-      pEntries.push({ comments: pendingComments, line: trimmed, type: '' });
+      pEntries.push({ comments: pendingComments, line: normalized, type: '' });
       pendingComments = [];
     } else if (isValidFR) {
       const direction: 'D' | 'R' = tokens[3] === 'D' || tokens[3] === 'DC' ? 'D' : 'R';
       fEntries.push({
         comments: pendingComments,
-        line: trimmed,
+        line: normalized,
         type: tokens[1] ?? '',
         head: head as 'F' | 'R',
         direction,
       });
       pendingComments = [];
     } else {
-      unknownEntries.push({ comments: pendingComments, line: trimmed, type: '' });
+      unknownEntries.push({ comments: pendingComments, line: normalized, type: '' });
       pendingComments = [];
     }
   }

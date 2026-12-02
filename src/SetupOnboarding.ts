@@ -35,6 +35,13 @@ export async function runSetupProbes(
   options: { force?: boolean } = {}
 ): Promise<void> {
   if (runningInSession) {
+    if (options.force) {
+      // A previous run still waits for an answer in a notification: say so rather
+      // than ignoring the click.
+      void vscode.window.showInformationMessage(
+        'The code_aster setup checks are already running: answer or dismiss their notifications first.'
+      );
+    }
     return;
   }
   if (firedThisSession && !options.force) {
@@ -121,7 +128,12 @@ async function stepRuff(context: vscode.ExtensionContext, force?: boolean) {
   if (choice !== 'Install') {
     return;
   }
-  await vscode.window.withProgress(
+  await installRuffWithProgress(context);
+}
+
+/** Installs ruff with a progress notification (the sidebar's ruff row, or the setup). */
+export function installRuffWithProgress(context: vscode.ExtensionContext): Thenable<boolean> {
+  return vscode.window.withProgress(
     {
       location: vscode.ProgressLocation.Notification,
       title: 'Installing ruff…',
@@ -130,12 +142,13 @@ async function stepRuff(context: vscode.ExtensionContext, force?: boolean) {
     async (progress) => {
       const result = await installRuff(context, progress);
       if (!result.ok) {
-        vscode.window.showErrorMessage(
+        void vscode.window.showErrorMessage(
           `Could not install ruff: ${result.error ?? 'unknown error'}`
         );
-        return;
+        return false;
       }
-      vscode.window.showInformationMessage('ruff installed. Formatting is ready.');
+      void vscode.window.showInformationMessage('ruff installed. Formatting is ready.');
+      return true;
     }
   );
 }

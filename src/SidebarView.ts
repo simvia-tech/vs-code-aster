@@ -28,6 +28,7 @@ const SETUP_COMMANDS: Record<SetupAction, vscode.Command> = {
     command: 'workbench.action.openSettings',
     arguments: ['@id:vs-code-aster.aliasForRun'],
   },
+  installRuff: { title: 'Install ruff', command: 'vs-code-aster.installRuff' },
   setPythonPath: {
     title: 'Open setting',
     command: 'workbench.action.openSettings',

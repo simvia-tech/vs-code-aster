@@ -559,8 +559,11 @@ class CommandRegistry:
                 if value_start is not None:
                     value_chars.append(ch)
                 if ch.isspace():
-                    pending_name = ""
-                    pending_name_start = (-1, -1)
+                    # `KEY = value`: the name survives the spaces before `=`.
+                    rest = line[col:].lstrip()
+                    if not (pending_name and rest.startswith("=") and not rest.startswith("==")):
+                        pending_name = ""
+                        pending_name_start = (-1, -1)
                 col += 1
 
             # next line
