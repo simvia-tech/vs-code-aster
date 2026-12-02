@@ -566,7 +566,7 @@
     "typescript": "^5.9.3",
     "vite": "^8.0.16",
     "vitest": "^5.1.2",
-    "vscode-languageclient": "^10.0.0"
+    "vscode-languageclient": "^12.0.0"
   },
   "dependencies": {
     "@kitware/vtk.js": "^36.2.1",
