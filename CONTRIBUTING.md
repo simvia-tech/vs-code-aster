@@ -27,6 +27,7 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 
 ### Improving Documentation
 
+- The documentation lives in [`docs/`](docs/README.md) and is published on the [website](https://simvia-tech.github.io/vs-code-aster/docs/). Preview it with `cd docs-site && pnpm install && pnpm dev`.
 - Fix typos, clarify instructions, or add missing details.
 - Open a pull request (PR) with your changes.
 
@@ -43,7 +44,7 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 
 ### Development setup
 
-Please refer to the [README](README.md) to setup your development environment.
+See the [development guide](docs/development.md).
 
 ### Pull Request Guidelines
 

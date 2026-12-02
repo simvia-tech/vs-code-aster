@@ -3,7 +3,9 @@ coverage/**
 coverage-python/**
 .coverage
 CLAUDE.md
-docs/social-posts/**
+docs/**
+site/**
+docs-site/**
 media/images/vscode_aster.gif
 media/images/viewer-screenshot.png
 media/images/simvia.png

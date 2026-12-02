@@ -88,13 +88,16 @@ jobs:
       PYTHON_PATHS: "python/lsp python/med2obj.py python/mesh_groups.py"
       JSCPD_PATHS: "src webviews/*/src webviews/shared python/lsp python/med2obj.py python/mesh_groups.py"  # test files excluded in .jscpd.json
       TS_PATHS: "src webviews/*/src webviews/shared"
-      DOCS_SITE_DIR: ""  # no docs website
-      DOCS_BUILD: ""
+      DOCS_SITE_DIR: "docs-site/dist"
+      DOCS_BUILD: "cd docs-site && pnpm install --frozen-lockfile && pnpm build"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
       - uses: actions/download-artifact@v8
         continue-on-error: true  # no test job uploaded reports
         with:

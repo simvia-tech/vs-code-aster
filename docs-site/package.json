@@ -1,0 +1,24 @@
+{
+  "name": "vs-code-aster-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-docs.mjs",
+    "dev": "pnpm sync && zudoku dev",
+    "build": "pnpm sync && zudoku build",
+    "preview": "zudoku preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zudoku": "^0.95.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "lucide-react": "^1.84.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: true
+# Patched versions of transitive dependencies of zudoku (Dependabot alerts); drop once zudoku ships them.
+overrides:
+  toml: ">=4.2.0"
+  "@graphql-tools/utils@<12.0.1": ">=12.0.1"
+  "postcss-selector-parser@<7.1.6": ">=7.1.6"
+  "glob@>=13.0.5 <14.0.6": ">=14.0.6"
+  "react-router@<8.5.1": ">=8.5.1 <9"
