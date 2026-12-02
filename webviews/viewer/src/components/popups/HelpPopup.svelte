@@ -156,9 +156,11 @@
             <ScreenshotIcon class="size-3.5" />
           </span>
           <span>
-            <strong>Screenshot</strong> the 3D view as PNG (saved next to your mesh &amp; copied to
-            clipboard). <strong>Left click</strong> — canvas only. <strong>Right click</strong> —
-            menu with <em>Screenshot whole screen</em> to include the toolbar and sidebar.
+            <strong>Screenshot</strong> the 3D view as PNG (saved to
+            <code>.vs-code-aster/screenshots/</code>
+            &amp; copied to clipboard). <strong>Left click</strong> — canvas only.
+            <strong>Right click</strong>
+            — menu with <em>Screenshot whole screen</em> to include the toolbar and sidebar.
           </span>
 
           <span
@@ -297,7 +299,7 @@
             Extension-generated files live in a hidden <code>.vs-code-aster/</code> folder next to
             your project:
             <code>mesh_cache/</code> for converted meshes,
-            <code>screenshots/</code> for viewer captures,
+            <code>screenshots/</code> and <code>recordings/</code> for viewer captures,
             <code>run_logs/</code> for code_aster run output.
           </p>
         </div>

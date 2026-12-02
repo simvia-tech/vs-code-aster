@@ -12,8 +12,6 @@ import { CaveStatusBar, listInstalledVersions } from './CaveStatusBar';
 import { LspServer } from './LspServer';
 import { isNativeRunAlias } from './setupChecks';
 
-const COMMAND_NAME = 'code_aster: Run setup checks';
-
 const KEY_PYTHON_DEPS = 'setup.pythonDepsDeclined';
 const KEY_RUFF = 'formatter.ruffDeclined';
 const KEY_DOCKER = 'setup.dockerDeclined';

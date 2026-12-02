@@ -89,7 +89,8 @@ function migrateLegacyRunLog(projectDir: string, runLogsDir: string): void {
 }
 
 export function pruneRunLogs(runLogsDir: string, maxKeep: number): void {
-  if (maxKeep <= 0) {
+  // 0 is valid: with maxRunLogs = 1 the caller keeps no old log, only the one it is about to write.
+  if (maxKeep < 0) {
     return;
   }
   try {

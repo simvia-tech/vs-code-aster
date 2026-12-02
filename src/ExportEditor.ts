@@ -15,6 +15,8 @@ interface FileDescriptor {
   type: string;
   name: string;
   unit: string;
+  /** Original head and flag, so the form writes the line back unchanged. */
+  source?: { type: string; head: string; flag: string };
 }
 
 interface Parameters {
@@ -368,6 +370,7 @@ export class ExportEditor<TResult> implements vscode.Disposable {
           type: type,
           name: name,
           unit: unit,
+          source: { type, head: tokens[0], flag: ioFlag },
         };
         if (ioFlag === 'D' || ioFlag === 'DC') {
           formData.inputFiles.push(fileObj);

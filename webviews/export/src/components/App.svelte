@@ -10,6 +10,7 @@
     getNextAvailableUnit,
     isInteger,
     newRowId,
+    fileLineHeadFlag,
     type FileDescriptor,
     type FormData,
   } from '../lib/types';
@@ -177,7 +178,9 @@
         if (!base) {
           errors[`name-${f.id}`] = `${prefix}: file name is required.`;
         }
-        if (!ext) {
+        // R lines name directories (base, repe...), which have no extension.
+        const isDirectory = fileLineHeadFlag(f, label === 'Output')[0] === 'R';
+        if (!ext && !isDirectory) {
           errors[`ext-${f.id}`] = `${prefix}: file extension is required.`;
         }
         if (!isInteger(f.unit)) {
@@ -351,16 +354,14 @@
       if (isEmptyFile(f)) {
         continue;
       }
-      const head = f.type === 'base' ? 'R' : 'F';
-      const status = f.type === 'base' ? 'DC' : 'D';
+      const [head, status] = fileLineHeadFlag(f, false);
       lines.push(`${head} ${f.type} ${f.name.trim()} ${status} ${f.unit.trim()}`);
     }
     for (const f of formData.outputFiles) {
       if (isEmptyFile(f)) {
         continue;
       }
-      const head = f.type === 'base' ? 'R' : 'F';
-      const status = f.type === 'base' ? 'RC' : 'R';
+      const [head, status] = fileLineHeadFlag(f, true);
       lines.push(`${head} ${f.type} ${f.name.trim()} ${status} ${f.unit.trim()}`);
     }
     vscode?.postMessage({ command: 'result', value: lines.join('\n'), autoComments });
@@ -476,8 +477,8 @@
   function applyExportFile(data: {
     name: string;
     parameters: Record<string, string>;
-    inputFiles: Array<{ type: string; name: string; unit: string }>;
-    outputFiles: Array<{ type: string; name: string; unit: string }>;
+    inputFiles: Array<Omit<FileDescriptor, 'id'>>;
+    outputFiles: Array<Omit<FileDescriptor, 'id'>>;
     otherParameters?: Array<{ name: string; value: string }>;
     extraLines?: string;
   }) {
@@ -509,12 +510,14 @@
         type: f.type,
         name: f.name,
         unit: String(f.unit),
+        source: f.source,
       }));
       formData.outputFiles = (data.outputFiles ?? []).map((f) => ({
         id: newRowId(),
         type: f.type,
         name: f.name,
         unit: String(f.unit),
+        source: f.source,
       }));
     }
   }

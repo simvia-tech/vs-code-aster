@@ -675,7 +675,7 @@
               id="hiddenOpacityRange"
               type="range"
               min="0"
-              max="100"
+              max="50"
               step="1"
               value={hiddenOpacityPct}
               class="w-full cursor-pointer focus:outline-none [accent-color:var(--vscode-textLink-foreground,#0078d4)]"
@@ -701,7 +701,7 @@
               id="groupTransparencyRange"
               type="range"
               min="0"
-              max="100"
+              max="50"
               step="1"
               value={groupTransparencyPct}
               class="w-full cursor-pointer focus:outline-none [accent-color:var(--vscode-textLink-foreground,#0078d4)]"

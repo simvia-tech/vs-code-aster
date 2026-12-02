@@ -146,11 +146,14 @@ export class CommFormatter
         missingToolWarned = true;
         void vscode.window
           .showWarningMessage(
-            'ruff is not available for formatting. Run "code_aster: Run setup checks" to install it.',
+            'ruff is not available for formatting. Run "Run code_aster setup checks" to install it.',
+            'Run setup checks',
             'Show log'
           )
           .then((choice) => {
-            if (choice === 'Show log' && channel) {
+            if (choice === 'Run setup checks') {
+              void vscode.commands.executeCommand('vs-code-aster.runSetup');
+            } else if (choice === 'Show log' && channel) {
               channel.show();
             }
           });
