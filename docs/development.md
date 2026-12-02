@@ -5,7 +5,7 @@ How to build, run and test VS Code Aster from source. For the contribution workf
 ## Prerequisites
 
 - Node.js 22 and npm.
-- Python 3.11+ with the runtime packages listed in [Installation](./installation.md#2-python-dependencies), the test packages of `requirements-dev.txt`, and `ruff` and `mypy` for the lint checks.
+- Python 3.11+ with the packages of `requirements.txt` (bundled with the extension) and `requirements-dev.txt` (tests and numpy; install `medcoupling` too to run the tests of the Python mesh converters, which skip without it), plus `ruff` and `mypy` for the lint checks.
 
 ## Setup
 
@@ -56,6 +56,20 @@ npm run compile
 | `npm run test:scenario` | Study generator golden files (`test:scenario:update` refreshes them) |
 | `npm run test:py` | pytest on `python/tests` (mesh tests skip when `medcoupling` is missing) |
 | `npm run test:integration` | VS Code integration tests (`test:integration:headless` under xvfb) |
+
+## MED reader
+
+The mesh viewer and the study generator read MED files in TypeScript (`src/med/`, with the HDF5 library `h5wasm`), in a worker thread. `tests/unit/medReader.test.ts` checks it against the medcoupling-based converters it replaced (`python/med2obj.py`, `python/mesh_groups.py`, kept for this only): `tests/fixtures/med/` holds small meshes of every element family with their reference outputs. Regenerate them with medcoupling installed:
+
+```bash
+python tests/fixtures/med/make_fixtures.py
+```
+
+To compare on your own meshes (any `.med`, `.mmed`, `.rmed` under the given folders):
+
+```bash
+MED_PYTHON=/path/to/python-with-medcoupling MED_CORPUS=/path/to/meshes npx vitest run --project unit medCorpus
+```
 
 ## Checks run by CI
 

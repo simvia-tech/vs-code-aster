@@ -189,10 +189,10 @@ def main():
         surface_level = 0
         edge_level = -1
         volumes = []
-    else:  ## 1D or other - clone as is
-        skin_mesh = mesh.clone(True)
-        surface_level = 0
-        edge_level = None
+    else:  ## 1D: the cells are lines (as 2-node faces they drew nothing, issue #46)
+        skin_mesh = mesh[[]]
+        surface_level = None
+        edge_level = 0
         volumes = []
 
     line_mesh = (
@@ -211,7 +211,7 @@ def main():
     for group_name in nodes:
         keep_nodes[med_file.getGroupArr(node_level, group_name).toNumPyArray()] = True
 
-    surfaces = med_file.getGroupsOnSpecifiedLev(surface_level)
+    surfaces = med_file.getGroupsOnSpecifiedLev(surface_level) if surface_level is not None else []
     edges = (
         med_file.getGroupsOnSpecifiedLev(edge_level)
         if edge_level is not None and edge_level in available_levels
@@ -225,7 +225,7 @@ def main():
         volumes,
         edges,
         str(output_path),
-        skin_level=surface_level,
+        skin_level=surface_level if surface_level is not None else 0,
         node_level=node_level,
         edge_level=edge_level if edge_level is not None else -2,
         n_elements=n_elements,

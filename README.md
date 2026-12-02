@@ -1,7 +1,7 @@
 <p align="center"><img src="https://raw.githubusercontent.com/simvia-tech/vs-code-aster/main/media/images/simvia.png" alt="Simvia Logo" width="50%" /></p>
 
 <p align="center">
-  <a href="/"><img src="https://img.shields.io/badge/version-1.14.3-blue" alt="Version" /></a>
+  <a href="/"><img src="https://img.shields.io/badge/version-1.15.0-blue" alt="Version" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPL%203.0-green" alt="License" /></a>
   <a href="https://github.com/simvia-tech/vs-code-aster/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/simvia-tech/vs-code-aster/ci.yml?branch=main&label=CI" alt="CI Status" /></a>
   <a href="https://github.com/simvia-tech/vs-code-aster/issues"><img src="https://img.shields.io/github/issues/simvia-tech/vs-code-aster?label=issues" alt="GitHub issues" /></a>
@@ -29,7 +29,7 @@
 ## Getting started
 
 1. Install [VS Code Aster from the Marketplace](https://marketplace.visualstudio.com/items?itemName=simvia.vs-code-aster), or run `code --install-extension simvia.vs-code-aster`.
-2. Open a `.comm` or `.export` file. A guided setup installs the Python packages it needs (Python 3.10 to 3.13).
+2. Open a `.comm` or `.export` file. The language features run on any Python 3.10 or later, with nothing to install; the extension finds it by itself.
 3. To run studies, use [cave](https://github.com/simvia-tech/cave) (code_aster in Docker) or run **Locate code_aster install** to use an existing installation.
 
 The [installation guide](https://simvia-tech.github.io/vs-code-aster/docs/installation) covers `.vsix` installs, WSL, Windows and custom Python environments.

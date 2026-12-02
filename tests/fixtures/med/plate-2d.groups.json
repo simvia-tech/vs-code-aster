@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "meshName": "plate",
+  "meshDimension": 2,
+  "groups": {
+    "volumes": [],
+    "surfaces": [
+      "QUADS",
+      "TRI"
+    ],
+    "edges": [
+      "BASE",
+      "LEFT"
+    ],
+    "nodes": [
+      "CORNER",
+      "FAR"
+    ]
+  }
+}

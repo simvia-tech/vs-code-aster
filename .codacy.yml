@@ -7,3 +7,8 @@ exclude_paths:
   # Dependabot and by osv-scanner in the quality reports, which read the lockfiles directly.
   - "package-lock.json"
   - "**/pnpm-lock.yaml"
+  # Test code: runs fixed commands (sys.executable on this repository's scripts) and reads
+  # fixtures by name, which the security patterns flag as command injection and path
+  # traversal. Tests are checked by CI (Ruff, ESLint, tsc) instead.
+  - "tests/**"
+  - "python/tests/**"

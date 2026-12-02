@@ -44,8 +44,10 @@ export class GlobalSettings {
   nodeGroupSize = 1;
   sidebarSort: 'natural' | 'size' = 'natural';
   groupByKind = true;
+  groupArrowKeys = true;
   groupTransparency = 0.2;
   showOrientationWidget = true;
+  showFps = false;
   showBoundingBox = false;
   showWireframe = false;
   dreamBackground = false;

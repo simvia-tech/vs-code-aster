@@ -30,8 +30,12 @@ export interface Settings {
   nodeGroupSize: number;
   sidebarSort: SidebarSort;
   groupByKind: boolean;
+  /** ↑/↓ move the highlight to the previous/next group of the sidebar (issue #54). */
+  groupArrowKeys: boolean;
   groupTransparency: number;
   showOrientationWidget: boolean;
+  /** Rendered frames per second, under the element counter. */
+  showFps: boolean;
   showBoundingBox: boolean;
   showWireframe: boolean;
   dreamBackground: boolean;
@@ -54,8 +58,10 @@ export const settings = writable<Settings>({
   nodeGroupSize: 1,
   sidebarSort: 'natural',
   groupByKind: true,
+  groupArrowKeys: true,
   groupTransparency: 0.2,
   showOrientationWidget: true,
+  showFps: false,
   showBoundingBox: false,
   showWireframe: false,
   dreamBackground: false,

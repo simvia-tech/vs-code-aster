@@ -7,12 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-02
+
+Installing gets much simpler: the language server runs on any Python 3.10 or later with nothing to `pip install`, and the mesh viewer and study generator need no Python at all. Also: 1D meshes in the viewer (#46), arrow keys to browse groups (#54), export form and run log fixes, and cleared npm advisories.
+
 ### Changed
 
+- **Mesh viewer: frame rate counter**, off by default: shows the frames drawn per second under the element counter (Rendering tab of the viewer settings, or `vs-code-aster.viewer.showFps`).
+- **Mesh viewer: browse groups with the arrow keys** (#54): after clicking a group, `↑` and `↓` highlight the previous or next group of the sidebar instead. On by default; turn it off in the viewer settings (Groups tab) or with `vs-code-aster.viewer.groupArrowKeys`.
+- **csauto suggestion**: after three different studies have been run, the extension suggests csauto, Simvia's extension for parameter studies (at most once a month, three times in all, never when it is installed, with **Don't show again**).
+- **Language server runs on any Python 3.10 or later, with nothing to install**: its libraries (pygls and dependencies) ship with the extension as pure Python, and numpy is optional (the catalog only needs a few of its type names). Python 3.14, Windows, macOS and ARM machines no longer need any `pip install` for completion, hover, diagnostics and formatting.
+- **The extension finds a Python by itself**: when `vs-code-aster.pythonExecutablePath` is left at `python3`, it looks for the `py` launcher on Windows, then `python3`, `python` and `python3.14` down to `python3.10`, and keeps the first 3.10 or later. A Python you set, and the private environment created by earlier versions, keep precedence.
+- **Mesh viewer and study generator without Python**: MED files are now read by the extension itself (HDF5 through WebAssembly, in a worker thread), replacing the medcoupling-based scripts. The viewer works on every platform and Python version, or with no Python at all; medcoupling and numpy are no longer needed. Checked against the medcoupling output on test meshes of every element family and on real meshes, and faster on large meshes (about 9 s instead of 13 s for a 160 MB mesh). Mesh caches are regenerated once (`med2obj-version: 5`).
+- **Setup**: the first-run chain no longer installs Python packages; it only asks when no Python 3.10 or later exists. The sidebar's Setup group shows a **Python** row (interpreter and version) instead of "Python LSP dependencies".
 - **Generate study from scenario**: the generated `.export` now has the same `P` lines as a new file of the export form (`time_limit 300`, `memory_limit 1024`, `ncpus`, `mpi_nbcpu` and `mpi_nbnoeud` at 1), for launchers that need a time and memory limit.
 
 ### Fixed
 
+- **Mesh viewer: meshes made only of 1D elements (beams, trusses) showed nothing** (#46): their groups were listed but the elements were drawn as 2-node faces, which have no area. They are now drawn as lines, with their groups as edge groups.
+- **Language server failing to start on most machines**: the `.vsix` shipped a numpy built for CPython 3.12 on Linux x86_64 and loaded it before the interpreter's own, so on Windows, macOS, ARM or any other Python version the server crashed while importing the catalog. CI now fails if a compiled module ends up in the bundled libraries.
+- **Changing `pythonExecutablePath`** now restarts the language server on the new interpreter; **Restart the LSP server** also picks it up (it kept the old one).
 - **Export form**: saving no longer rewrites `R` lines (directories such as `R repe … D 0`) as `F` lines, nor changes their `D`/`DC`/`R`/`RC` flag. The head and flag read from the file are kept while the row's type is unchanged, and directory rows no longer require an extension.
 - **Run logs**: with `vs-code-aster.maxRunLogs` set to 1, older logs are now deleted; pruning was skipped entirely.
 - **Formatter**: the "ruff is not available" warning named a command that does not exist; it now points to **Run code_aster setup checks** and has a button to run it.

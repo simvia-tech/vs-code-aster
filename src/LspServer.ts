@@ -65,7 +65,12 @@ export class LspServer {
   private _caveDebounce?: NodeJS.Timeout;
   // Kept as a class field so `restart()` can mutate `options.env` before
   // bouncing the server — `LanguageClient` re-reads it on the next spawn.
-  private _serverOptions?: { command: string; args: string[]; options: { env: NodeJS.ProcessEnv } };
+  private _serverOptions?: {
+    command: string;
+    args: string[];
+    transport: TransportKind;
+    options: { env: NodeJS.ProcessEnv };
+  };
   // Fires every time the language server transitions into a usable
   // state (after start() resolves and after restart() finishes). The
   // sidebar and status bar listen to this so they retry their LSP-
@@ -170,18 +175,15 @@ export class LspServer {
       `[catalog] LSP will start with source=${resolved.source}, path=${resolved.path ?? '(vendored)'}`
     );
 
-    const serverOptions: ServerOptions = {
+    // The client reads this object on every (re)start, so restart() can switch the
+    // interpreter and the catalog by mutating it, without rebuilding the client.
+    this._serverOptions = {
       command: pythonExecutablePath,
       args: [serverModule],
       transport: TransportKind.stdio,
       options: { env },
     };
-    // Save so restart() can refresh env without rebuilding the client.
-    this._serverOptions = {
-      command: pythonExecutablePath,
-      args: [serverModule],
-      options: { env },
-    };
+    const serverOptions: ServerOptions = this._serverOptions;
 
     const clientOptions: LanguageClientOptions = {
       documentSelector: [{ scheme: 'file', language: 'comm' }],
@@ -305,6 +307,8 @@ export class LspServer {
     try {
       const resolved = await resolveCatalogPath();
       if (this._serverOptions) {
+        // Picks up a changed pythonExecutablePath (or a managed venv created meanwhile).
+        this._serverOptions.command = resolvePythonExecutable(this._context);
         const env = this._serverOptions.options.env;
         delete env.VS_CODE_ASTER_CATA_PATH;
         if (resolved.path) {

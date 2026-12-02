@@ -151,6 +151,26 @@
     });
   }
 
+  function toggleShowFps() {
+    const enabled = !$settings.showFps;
+    GlobalSettings.Instance.showFps = enabled;
+    settings.update((s) => ({ ...s, showFps: enabled }));
+    Controller.Instance.getVSCodeAPI().postMessage({
+      type: 'saveSettings',
+      settings: { showFps: enabled },
+    });
+  }
+
+  function toggleGroupArrowKeys() {
+    const enabled = !$settings.groupArrowKeys;
+    GlobalSettings.Instance.groupArrowKeys = enabled;
+    settings.update((s) => ({ ...s, groupArrowKeys: enabled }));
+    Controller.Instance.getVSCodeAPI().postMessage({
+      type: 'saveSettings',
+      settings: { groupArrowKeys: enabled },
+    });
+  }
+
   function onGroupTransparencyInput(e: Event) {
     const raw = parseInt((e.target as HTMLInputElement).value, 10);
     const pct = Math.min(raw, 50);
@@ -257,6 +277,7 @@
     nodeGroupSize: 1,
     sidebarSort: 'natural' as SidebarSort,
     groupByKind: true,
+    groupArrowKeys: true,
   };
   const VISIBILITY_DEFAULTS = {
     hiddenObjectOpacity: 0,
@@ -264,6 +285,7 @@
   };
   const DISPLAY_DEFAULTS = {
     showOrientationWidget: true,
+    showFps: false,
     dreamBackground: false,
   };
   const TOOLBAR_DEFAULTS = {
@@ -279,6 +301,7 @@
     GlobalSettings.Instance.edgeMode = RENDERING_DEFAULTS.edgeMode;
     GlobalSettings.Instance.edgeThresholdMultiplier = RENDERING_DEFAULTS.edgeThresholdMultiplier;
     GlobalSettings.Instance.showOrientationWidget = RENDERING_DEFAULTS.showOrientationWidget;
+    GlobalSettings.Instance.showFps = RENDERING_DEFAULTS.showFps;
     GlobalSettings.Instance.dreamBackground = RENDERING_DEFAULTS.dreamBackground;
     settings.update((s) => ({ ...s, ...RENDERING_DEFAULTS }));
     CameraManager.Instance.refreshEdgeVisibility();
@@ -296,6 +319,7 @@
     GlobalSettings.Instance.nodeGroupSize = GROUPS_DEFAULTS.nodeGroupSize;
     GlobalSettings.Instance.sidebarSort = GROUPS_DEFAULTS.sidebarSort;
     GlobalSettings.Instance.groupByKind = GROUPS_DEFAULTS.groupByKind;
+    GlobalSettings.Instance.groupArrowKeys = GROUPS_DEFAULTS.groupArrowKeys;
     settings.update((s) => ({ ...s, ...GROUPS_DEFAULTS }));
     VisibilityManager.Instance.applyEdgeGroupThickness();
     VisibilityManager.Instance.applyEdgeGroupDepthOffset();
@@ -358,8 +382,10 @@
     GlobalSettings.Instance.nodeGroupSize = defaults.nodeGroupSize;
     GlobalSettings.Instance.sidebarSort = defaults.sidebarSort;
     GlobalSettings.Instance.groupByKind = defaults.groupByKind;
+    GlobalSettings.Instance.groupArrowKeys = defaults.groupArrowKeys;
     GlobalSettings.Instance.groupTransparency = defaults.groupTransparency;
     GlobalSettings.Instance.showOrientationWidget = defaults.showOrientationWidget;
+    GlobalSettings.Instance.showFps = defaults.showFps;
     GlobalSettings.Instance.dreamBackground = defaults.dreamBackground;
     GlobalSettings.Instance.showBoundingBox = defaults.showBoundingBox;
     GlobalSettings.Instance.showWireframe = defaults.showWireframe;
@@ -524,6 +550,25 @@
 
           <div class="flex items-center gap-3">
             <Toggle
+              checked={$settings.showFps}
+              onclick={toggleShowFps}
+              ariaLabel="Show frame rate"
+            />
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-medium">Frame rate</span>
+                {@render tip(
+                  'Frames drawn per second, under the element counter. The view is only redrawn while it changes (rotating, zooming, auto-rotate), so it reads idle otherwise.'
+                )}
+              </div>
+              <span class="text-xs text-ui-text-secondary">
+                Show the frames per second under the element counter.
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <Toggle
               checked={$settings.dreamBackground}
               onclick={toggleDreamBackground}
               ariaLabel="Dream background"
@@ -630,6 +675,25 @@
               </div>
               <span class="text-xs text-ui-text-secondary">
                 Separate volumes, faces, edges and nodes into distinct sections.
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <Toggle
+              checked={$settings.groupArrowKeys}
+              onclick={toggleGroupArrowKeys}
+              ariaLabel="Arrow keys move between groups"
+            />
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-medium">Arrow keys move between groups</span>
+                {@render tip(
+                  'After clicking a group, ↑ and ↓ highlight the previous or next group of the sidebar instead (the current one is turned off).'
+                )}
+              </div>
+              <span class="text-xs text-ui-text-secondary">
+                Browse groups one by one with ↑ and ↓.
               </span>
             </div>
           </div>

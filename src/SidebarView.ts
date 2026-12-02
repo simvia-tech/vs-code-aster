@@ -10,7 +10,7 @@ import {
 } from './CatalogResolver';
 import { listInstalledVersions } from './CaveStatusBar';
 import { LspServer } from './LspServer';
-import { probeLspDeps, probeRuff, runProc } from './PythonEnv';
+import { probePython, probeRuff, runProc } from './PythonEnv';
 import { evaluateSetup, isNativeRunAlias } from './setupChecks';
 import type { SetupAction, SetupRow } from './setupChecks';
 
@@ -27,6 +27,11 @@ const SETUP_COMMANDS: Record<SetupAction, vscode.Command> = {
     title: 'Open setting',
     command: 'workbench.action.openSettings',
     arguments: ['@id:vs-code-aster.aliasForRun'],
+  },
+  setPythonPath: {
+    title: 'Open setting',
+    command: 'workbench.action.openSettings',
+    arguments: ['@id:vs-code-aster.pythonExecutablePath'],
   },
 };
 
@@ -48,9 +53,9 @@ const EMPTY_FAMILIES: CommandFamilies = {
 };
 
 interface Probe {
-  pythonOk: boolean;
-  pythonMissing: string[];
-  pythonMedcouplingUnavailable: boolean;
+  pythonPath: string;
+  pythonVersion: [number, number] | null;
+  pythonSupported: boolean;
   ruffOk: boolean;
   dockerOk: boolean;
   caveOk: boolean;
@@ -260,7 +265,7 @@ export class SidebarProvider implements vscode.TreeDataProvider<Item> {
     // 3–4. Versions and settings (both collapsed).
     groups.push(versions, settings);
     // 5. Setup near the bottom when healthy. Out of the way but
-    //    still glanceable via the n/5 counter in its title.
+    //    still glanceable via the n/N counter in its title.
     if (setupOk) {
       groups.push(setup);
     }
@@ -336,9 +341,9 @@ export class SidebarProvider implements vscode.TreeDataProvider<Item> {
     await this.probing;
     return (
       this.cached ?? {
-        pythonOk: false,
-        pythonMissing: [],
-        pythonMedcouplingUnavailable: false,
+        pythonPath: 'python3',
+        pythonVersion: null,
+        pythonSupported: false,
         runAlias: 'cave run',
         userCatalogPath: null,
         userCatalogVersion: null,
@@ -356,8 +361,8 @@ export class SidebarProvider implements vscode.TreeDataProvider<Item> {
   }
 
   private async runProbes(): Promise<void> {
-    const [pythonResult, ruffOk, dockerOk, caveOk, installed, families] = await Promise.all([
-      probeLspDeps(this.context),
+    const [python, ruffOk, dockerOk, caveOk, installed, families] = await Promise.all([
+      probePython(this.context),
       probeRuff(this.context),
       dockerAvailable(),
       caveOnPath(),
@@ -366,9 +371,9 @@ export class SidebarProvider implements vscode.TreeDataProvider<Item> {
     ]);
     const userCatalogPath = getUserCatalogPath();
     this.cached = {
-      pythonOk: pythonResult.ok,
-      pythonMissing: pythonResult.missing,
-      pythonMedcouplingUnavailable: pythonResult.medcouplingUnavailable,
+      pythonPath: python.python,
+      pythonVersion: python.version,
+      pythonSupported: python.supported,
       ruffOk,
       dockerOk,
       caveOk,

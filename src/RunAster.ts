@@ -5,6 +5,7 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import { parseRunOutput } from './OutputParser';
 import { getRunLogsDir, makeRunLogFilename, pruneRunLogs } from './projectPaths';
+import { onStudyRun } from './csautoTip';
 
 const execAsync = promisify(exec);
 
@@ -113,6 +114,7 @@ export class RunAster {
       simulationTerminal.show();
       simulationTerminal.sendText(cmd);
     }
+    void onStudyRun(filePath);
 
     // Set up file watcher for the log file
     if (RunAster.diagnosticCollection) {

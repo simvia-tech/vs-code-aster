@@ -1,7 +1,15 @@
 <script lang="ts">
-  import { meshStats } from '../../lib/state';
+  import { meshStats, settings } from '../../lib/state';
+  import { frameRate, trackFrameRate } from '../../lib/interaction/frameRate';
 
   let stats = $derived($meshStats);
+
+  // Count frames only while the counter is shown.
+  $effect(() => {
+    if ($settings.showFps && stats) {
+      return trackFrameRate();
+    }
+  });
 
   function fmt(v: number): string {
     return v.toLocaleString();
@@ -21,5 +29,11 @@
       <span>Nodes</span>
       <span class="font-bold tabular-nums">{fmt(stats.nodes)}</span>
     </div>
+    {#if $settings.showFps}
+      <div class="flex justify-between gap-3">
+        <span>FPS</span>
+        <span class="font-bold tabular-nums">{$frameRate ?? 'idle'}</span>
+      </div>
+    {/if}
   </div>
 {/if}

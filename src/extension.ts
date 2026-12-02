@@ -14,6 +14,8 @@ import { locateCodeAsterInstall } from './LocateInstall';
 import { registerSidebar } from './SidebarView';
 import { RunAster } from './RunAster';
 import { LspServer } from './LspServer';
+import { initPythonDiscovery } from './PythonEnv';
+import { initCsautoTip } from './csautoTip';
 import { StatusBar } from './StatusBar';
 import { CaveStatusBar } from './CaveStatusBar';
 import { activateMedLanguageSync } from './MedLanguageSync';
@@ -32,6 +34,10 @@ import { registerStudyValidation } from './StudyValidation';
 export async function activate(context: vscode.ExtensionContext) {
   // Set up telemetry context
   setTelemetryContext(context);
+  initCsautoTip(context);
+
+  // First: the setup checks and the language server need to know which Python to run.
+  await initPythonDiscovery(context);
 
   // Set up diagnostics collection for code-aster output parsing
   const diagnosticCollection = vscode.languages.createDiagnosticCollection('code-aster');
@@ -102,6 +108,14 @@ export async function activate(context: vscode.ExtensionContext) {
   });
 
   await LspServer.instance.start(context);
+  // A new interpreter (set by hand or by the setup) takes effect without a manual restart.
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('vs-code-aster.pythonExecutablePath')) {
+        void LspServer.instance.restart();
+      }
+    })
+  );
   const lspServer = vscode.commands.registerCommand('vs-code-aster.restartLSPServer', async () => {
     LspServer.instance.restart();
   });

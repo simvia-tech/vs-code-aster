@@ -1,0 +1,31 @@
+# med2obj-version: 4
+# elements: 6
+# nodes: 8
+v 0.0 0.0 0.0
+v 1.0 0.0 0.0
+v 2.0 0.0 0.0
+v 0.0 1.0 0.0
+v 1.0 1.0 0.0
+v 2.0 1.0 0.0
+v 1.5 1.5 0.0
+v 5.0 5.0 0.0
+f 5 6 7
+f 1 2 5 4
+f 2 3 6 5
+l 1 2
+l 2 3
+l 4 1
+g QUADS
+f 1 2 5 4
+f 2 3 6 5
+g TRI
+f 5 6 7
+eg BASE
+l 1 2
+l 2 3
+eg LEFT
+l 4 1
+ng CORNER
+p 1
+ng FAR
+p 8

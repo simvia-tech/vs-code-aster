@@ -4,20 +4,8 @@ import * as os from 'os';
 import * as path from 'path';
 import { spawn } from 'child_process';
 
-export const LSP_DEPS = ['pygls==1.3.1', 'numpy', 'medcoupling'] as const;
-
-// medcoupling publishes prebuilt wheels for CPython 3.9–3.13 only (no cp314 yet).
-// On newer interpreters pip falls back to a source build that needs cmake + a
-// full toolchain and fails; we skip it instead and run without the mesh viewer.
-export const MEDCOUPLING_MAX_MINOR = 13;
-
-/** LSP deps that ship wheels for every supported Python (everything but medcoupling). */
-export const CORE_LSP_DEPS = ['pygls==1.3.1', 'numpy'] as const;
-
-const MEDCOUPLING_WARNING =
-  'medcoupling has no prebuilt wheel for Python 3.14+ yet, so it was skipped. ' +
-  'The language server works, but the .med mesh viewer is unavailable — ' +
-  'use a Python 3.10–3.13 interpreter for full functionality.';
+/** Oldest Python the bundled libraries support (attrs and cattrs require 3.10). */
+export const MIN_PYTHON: [number, number] = [3, 10];
 
 export interface RunResult {
   code: number;
@@ -58,17 +46,64 @@ export async function pythonVersion(python: string): Promise<[number, number] | 
   return m ? [Number(m[1]), Number(m[2])] : null;
 }
 
-/** True when this interpreter is too new for a prebuilt medcoupling wheel. */
-export function medcouplingUnavailable(v: [number, number] | null): boolean {
-  return !!v && (v[0] > 3 || (v[0] === 3 && v[1] > MEDCOUPLING_MAX_MINOR));
+/** True when the bundled language server libraries run on this version. */
+export function isSupportedPython(v: [number, number] | null): boolean {
+  return !!v && (v[0] > MIN_PYTHON[0] || (v[0] === MIN_PYTHON[0] && v[1] >= MIN_PYTHON[1]));
+}
+
+/** Interpreters to try, as [command, leading args]. `py -3` is the Windows launcher. */
+function pythonCandidates(platform = process.platform): [string, string[]][] {
+  if (platform === 'win32') {
+    return [
+      ['py', ['-3']],
+      ['python', []],
+      ['python3', []],
+    ];
+  }
+  const versioned: [string, string[]][] = [];
+  for (let minor = 14; minor >= MIN_PYTHON[1]; minor--) {
+    versioned.push([`python3.${minor}`, []]);
+  }
+  return [['python3', []], ['python', []], ...versioned];
 }
 
 /**
- * Resolve the Python interpreter the LSP should use. Order:
+ * Finds a Python the language server can run on (3.10 or later) and returns the full path
+ * of its executable, or undefined. The Microsoft Store placeholder on Windows fails to run
+ * the probe, so it is skipped.
+ */
+export async function discoverPython(): Promise<string | undefined> {
+  const probe = 'import sys;print(sys.version_info[0], sys.version_info[1], sys.executable)';
+  for (const [cmd, leading] of pythonCandidates()) {
+    const r = await runProc(cmd, [...leading, '-c', probe], 5_000);
+    const m = r.code === 0 ? r.stdout.trim().match(/^(\d+) (\d+) (.+)$/) : null;
+    if (m && isSupportedPython([Number(m[1]), Number(m[2])])) {
+      return m[3].trim();
+    }
+  }
+  return undefined;
+}
+
+let discoveredPython: string | undefined;
+
+/**
+ * Looks for a Python once per session, before the language server starts, unless the
+ * user set one or the managed venv of earlier versions exists (both keep precedence).
+ */
+export async function initPythonDiscovery(context: vscode.ExtensionContext): Promise<void> {
+  if (userHasCustomPython() || fs.existsSync(managedVenvPython(context))) {
+    return;
+  }
+  discoveredPython = await discoverPython();
+}
+
+/**
+ * Resolve the Python interpreter the extension runs. Order:
  *   1. user-set `vs-code-aster.pythonExecutablePath` (anything other than
  *      the literal default `python3`),
- *   2. our managed venv at `<globalStorageUri>/.venv`,
- *   3. fall back to `python3` (so the extension can at least boot).
+ *   2. the managed venv at `<globalStorageUri>/.venv` (created by the setup),
+ *   3. the Python found by `initPythonDiscovery` (3.10 or later),
+ *   4. `python3`, so a missing Python fails with a clear "not found".
  */
 export function resolvePythonExecutable(context: vscode.ExtensionContext): string {
   const config = vscode.workspace.getConfiguration('vs-code-aster');
@@ -80,7 +115,7 @@ export function resolvePythonExecutable(context: vscode.ExtensionContext): strin
   if (managed && fs.existsSync(managed)) {
     return managed;
   }
-  return 'python3';
+  return discoveredPython ?? 'python3';
 }
 
 export function managedVenvDir(context: vscode.ExtensionContext): string {
@@ -106,35 +141,18 @@ export function userHasCustomPython(): boolean {
   return userSetting !== '' && userSetting !== 'python3';
 }
 
-export interface DepsProbe {
-  /** True when everything required for the current interpreter is importable. */
-  ok: boolean;
-  /** Packages we want but couldn't import. */
-  missing: string[];
-  /** Interpreter is too new for a medcoupling wheel; it's treated as optional. */
-  medcouplingUnavailable: boolean;
-  pythonVersion: [number, number] | null;
+export interface PythonProbe {
+  python: string;
+  version: [number, number] | null;
+  /** The language server runs on it (3.10 or later). */
+  supported: boolean;
 }
 
-/**
- * Probe the LSP's Python deps via the configured interpreter. On interpreters
- * too new for a medcoupling wheel (Python 3.14+), medcoupling is optional: `ok`
- * only requires pygls + numpy, so we don't nag to install something that can't
- * install.
- */
-export async function probeLspDeps(context: vscode.ExtensionContext): Promise<DepsProbe> {
+/** The interpreter the extension uses and whether the language server can run on it. */
+export async function probePython(context: vscode.ExtensionContext): Promise<PythonProbe> {
   const python = resolvePythonExecutable(context);
-  const v = await pythonVersion(python);
-  const noMedcoupling = medcouplingUnavailable(v);
-  const imports = noMedcoupling ? 'import pygls, numpy' : 'import pygls, numpy, medcoupling';
-  const r = await runProc(python, ['-c', imports], 8_000);
-  if (r.code === 0) {
-    return { ok: true, missing: [], medcouplingUnavailable: noMedcoupling, pythonVersion: v };
-  }
-  // Parse the ImportError message to figure out which package is missing.
-  const m = r.stderr.match(/No module named ['"]([^'"]+)['"]/);
-  const missing = m ? [m[1]] : noMedcoupling ? [...CORE_LSP_DEPS] : [...LSP_DEPS];
-  return { ok: false, missing, medcouplingUnavailable: noMedcoupling, pythonVersion: v };
+  const version = await pythonVersion(python);
+  return { python, version, supported: isSupportedPython(version) };
 }
 
 /** Probe ruff via the configured interpreter. Reused by CommFormatter. */
@@ -145,15 +163,7 @@ export async function probeRuff(context: vscode.ExtensionContext): Promise<boole
 }
 
 async function findBootstrapPython(): Promise<string | null> {
-  const candidates =
-    process.platform === 'win32' ? ['py', 'python', 'python3'] : ['python3', 'python'];
-  for (const c of candidates) {
-    const r = await runProc(c, ['-c', 'import sys; print(sys.version_info[:2])'], 4_000);
-    if (r.code === 0) {
-      return c;
-    }
-  }
-  return null;
+  return (await discoverPython()) ?? null;
 }
 
 /**
@@ -175,65 +185,6 @@ export async function ensureManagedVenv(context: vscode.ExtensionContext): Promi
     return null;
   }
   return fs.existsSync(venvPython) ? venvPython : null;
-}
-
-/**
- * Install the LSP deps into the user's chosen interpreter (if they set
- * one) or into the managed venv. Surfaces progress through the supplied
- * progress reporter.
- */
-export async function installLspDeps(
-  context: vscode.ExtensionContext,
-  progress: vscode.Progress<{ message?: string }>
-): Promise<{ ok: boolean; pythonPath: string; error?: string; warning?: string }> {
-  let pythonPath: string;
-  if (userHasCustomPython()) {
-    pythonPath = resolvePythonExecutable(context);
-  } else {
-    progress.report({ message: 'Creating managed venv…' });
-    const venvPython = await ensureManagedVenv(context);
-    if (!venvPython) {
-      return {
-        ok: false,
-        pythonPath: '',
-        error:
-          'Could not create a managed Python venv (is `python -m venv` available on this system?).',
-      };
-    }
-    pythonPath = venvPython;
-  }
-
-  // On Python 3.14+ medcoupling has no wheel and a source build fails on most
-  // machines; install only the wheel-backed deps so the LSP still works.
-  const skipMedcoupling = medcouplingUnavailable(await pythonVersion(pythonPath));
-  const deps = skipMedcoupling ? [...CORE_LSP_DEPS] : [...LSP_DEPS];
-
-  progress.report({ message: 'Upgrading pip…' });
-  await runProc(pythonPath, ['-m', 'pip', 'install', '--upgrade', 'pip'], 60_000);
-
-  progress.report({ message: `Installing ${deps.join(', ')}…` });
-  let r = await runProc(pythonPath, ['-m', 'pip', 'install', ...deps], 240_000);
-  if (r.code !== 0 && /externally[- ]managed/i.test(r.stderr)) {
-    progress.report({ message: 'Retrying with --user (externally-managed env)…' });
-    r = await runProc(pythonPath, ['-m', 'pip', 'install', '--user', ...deps], 240_000);
-  }
-  if (r.code !== 0) {
-    return {
-      ok: false,
-      pythonPath,
-      error: r.stderr.trim().split('\n').slice(-1)[0] || `pip exit ${r.code}`,
-    };
-  }
-
-  // If we used the managed venv, write its path back to the setting so
-  // subsequent sessions skip the bootstrap entirely.
-  if (!userHasCustomPython()) {
-    await vscode.workspace
-      .getConfiguration('vs-code-aster')
-      .update('pythonExecutablePath', pythonPath, vscode.ConfigurationTarget.Global);
-  }
-
-  return { ok: true, pythonPath, warning: skipMedcoupling ? MEDCOUPLING_WARNING : undefined };
 }
 
 /** Install ruff into the same interpreter the LSP uses. */

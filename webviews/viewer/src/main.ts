@@ -55,10 +55,13 @@ window.addEventListener('message', async (e) => {
         if (s.sidebarSort !== undefined)
           GlobalSettings.Instance.sidebarSort = s.sidebarSort as SidebarSort;
         if (s.groupByKind !== undefined) GlobalSettings.Instance.groupByKind = s.groupByKind;
+        if (s.groupArrowKeys !== undefined)
+          GlobalSettings.Instance.groupArrowKeys = s.groupArrowKeys;
         if (s.groupTransparency !== undefined)
           GlobalSettings.Instance.groupTransparency = s.groupTransparency;
         if (s.showOrientationWidget !== undefined)
           GlobalSettings.Instance.showOrientationWidget = s.showOrientationWidget;
+        if (s.showFps !== undefined) GlobalSettings.Instance.showFps = s.showFps;
         if (s.showBoundingBox !== undefined)
           GlobalSettings.Instance.showBoundingBox = s.showBoundingBox;
         if (s.showWireframe !== undefined) GlobalSettings.Instance.showWireframe = s.showWireframe;
@@ -83,8 +86,10 @@ window.addEventListener('message', async (e) => {
           nodeGroupSize: s.nodeGroupSize ?? cur.nodeGroupSize,
           sidebarSort: (s.sidebarSort ?? cur.sidebarSort) as SidebarSort,
           groupByKind: s.groupByKind ?? cur.groupByKind,
+          groupArrowKeys: s.groupArrowKeys ?? cur.groupArrowKeys,
           groupTransparency: s.groupTransparency ?? cur.groupTransparency,
           showOrientationWidget: s.showOrientationWidget ?? cur.showOrientationWidget,
+          showFps: s.showFps ?? cur.showFps,
           showBoundingBox: s.showBoundingBox ?? cur.showBoundingBox,
           showWireframe: s.showWireframe ?? cur.showWireframe,
           dreamBackground: s.dreamBackground ?? cur.dreamBackground,

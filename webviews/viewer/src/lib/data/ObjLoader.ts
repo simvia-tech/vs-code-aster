@@ -52,7 +52,7 @@ export class ObjLoader {
     let edgeGroupId = -1;
 
     // True FEA counts, parsed from the `# elements:` / `# nodes:` headers that
-    // med2obj.py writes. Summed across all loaded files.
+    // the MED converter (src/med/meshToObj.ts) writes. Summed across all loaded files.
     let totalElements = 0;
     let totalNodes = 0;
 

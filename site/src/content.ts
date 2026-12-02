@@ -22,7 +22,7 @@ export const faq = [
   },
   {
     q: "What do I need installed?",
-    a: "Python 3.10 to 3.13. On first use, the extension offers to install its Python packages (numpy, pygls, medcoupling) into a private environment, so your own environments stay untouched.",
+    a: "A Python 3.10 or later, any version including 3.14: the language server's libraries ship with the extension, so there is nothing to pip install, and the extension finds your Python by itself. The mesh viewer and the study generator need no Python at all.",
   },
   {
     q: "Is it free?",

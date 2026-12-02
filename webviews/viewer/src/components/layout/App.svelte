@@ -11,12 +11,15 @@
   import SettingsPopup from '../popups/SettingsPopup.svelte';
   import GroupsPopup from '../popups/GroupsPopup.svelte';
   import LoadingScreen from './LoadingScreen.svelte';
+  import { onGroupArrowKey } from '../../lib/interaction/groupArrowKeys';
 
   type PopupType = 'help' | 'settings' | 'groups' | null;
   let openPopup: PopupType = $state(null);
 
   let hasData = $derived(Object.keys($groupHierarchy).length > 0);
 </script>
+
+<svelte:window onkeydown={onGroupArrowKey} />
 
 {#if $settings.dreamBackground}
   <DreamBackground />
