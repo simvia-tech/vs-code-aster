@@ -16,7 +16,9 @@ def _install_bundle(session: nox.Session) -> None:
     )
 
 
-@nox.session(python=["3.11", "3.12"])
+# The bundled libraries are pure Python (CI checks it), so any interpreter can build them:
+# no pinned version, which the CI runner may not have.
+@nox.session
 def bundle(session):
     """Installs the libraries that will be bundled with the extension."""
     session.install("wheel")
@@ -46,7 +48,7 @@ def tests_cov(session):
     )
 
 
-@nox.session(python=["3.11", "3.12"])
+@nox.session
 def package(session):
     """Installs the libraries that will be bundled with the extension."""
     session.install("wheel")
