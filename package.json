@@ -569,7 +569,7 @@
     "vscode-languageclient": "^10.0.0"
   },
   "dependencies": {
-    "@kitware/vtk.js": "^36.2.1",
+    "@kitware/vtk.js": "^38.1.0",
     "tailwindcss": "^4.1.17",
     "uuid": "^14.0.0"
   },
