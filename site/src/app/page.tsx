@@ -36,8 +36,8 @@ export default function Page() {
 
   return (
     <>
-      {/* nosemgrep: static data built at compile time, with "<" escaped so it cannot close the tag */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c") }} />
+      {/* "<" escaped so the data can never close the tag */}
+      <script type="application/ld+json">{JSON.stringify(jsonLd).replaceAll("<", "\\u003c")}</script>
       <Home version={version} />
     </>
   );
