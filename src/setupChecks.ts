@@ -12,7 +12,8 @@ export type SetupAction =
   | 'selectVersion'
   | 'setCatalogPath'
   | 'setRunAlias'
-  | 'setPythonPath';
+  | 'setPythonPath'
+  | 'installRuff';
 
 export interface SetupInput {
   /** Interpreter the extension runs, and its version (null when it does not run). */
@@ -70,9 +71,9 @@ export function evaluateSetup(p: SetupInput): SetupRow[] {
   const ruff: SetupRow = {
     label: 'ruff (formatter)',
     status: p.ruffOk ? 'ok' : 'info',
-    description: p.ruffOk ? 'available' : 'not installed (optional)',
+    description: p.ruffOk ? 'available' : 'not installed (optional): click to install',
     passed: true,
-    action: 'runSetup',
+    action: 'installRuff',
   };
 
   const docker: SetupRow = {

@@ -108,4 +108,10 @@ describe('evaluateSetup', () => {
     const row = byLabel(evaluateSetup({ ...base, ruffOk: false }), 'ruff (formatter)');
     expect(row).toMatchObject({ status: 'info', passed: true });
   });
+
+  it('installs ruff directly when its row is clicked', () => {
+    const row = byLabel(evaluateSetup({ ...base, ruffOk: false }), 'ruff (formatter)');
+    expect(row.action).toBe('installRuff');
+    expect(row.description).toBe('not installed (optional): click to install');
+  });
 });

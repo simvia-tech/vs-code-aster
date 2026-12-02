@@ -9,7 +9,7 @@ import { VisuManager } from './VisuManager';
 import { ExportEditor } from './ExportEditor';
 import { ExportFormatter } from './ExportFormatter';
 import { CommFormatter } from './CommFormatter';
-import { runSetupProbes } from './SetupOnboarding';
+import { installRuffWithProgress, runSetupProbes } from './SetupOnboarding';
 import { locateCodeAsterInstall } from './LocateInstall';
 import { registerSidebar } from './SidebarView';
 import { RunAster } from './RunAster';
@@ -93,6 +93,11 @@ export async function activate(context: vscode.ExtensionContext) {
   }
   const sidebar = registerSidebar(context);
   context.subscriptions.push(
+    // Internal (sidebar Setup row): no palette entry.
+    vscode.commands.registerCommand('vs-code-aster.installRuff', async () => {
+      await installRuffWithProgress(context);
+      sidebar.refresh();
+    }),
     vscode.commands.registerCommand('vs-code-aster.runSetup', async () => {
       await runSetupProbes(context, { force: true });
       sidebar.refresh();

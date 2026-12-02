@@ -21,6 +21,7 @@ Fixes the extension's page in VS Code's Extensions view, which failed to load fo
 - **Language server: keywords written with spaces around `=`** (`AFFE = _F(...)`, `FORMAT = "MED"`) were not recognised: they raised false "requires keyword" errors and their values were not checked.
 - **Validate Current Study: default file units**: a command without `UNITE=` now counts the unit its catalog uses by default (`LIRE_MAILLAGE` reads unit 20, `IMPR_RESU` in MED writes unit 80), so the matching `.export` files are no longer reported as unused. A default unit with no file in the `.export` (such as `IMPR_TABLE` writing unit 8) is not reported either.
 - **`.export` formatter: spaces between fields**: Format Document (and saving from the form) now leaves one space between the fields of each line (`F   comm   a.comm   D   1` becomes `F comm a.comm D 1`); comments keep their spacing.
+- **Sidebar: clicking the ruff row now installs ruff** (with a progress notification). It ran the whole setup chain instead, which did nothing while an earlier setup notification was still unanswered; that case now says so.
 - **Quick fixes for a value that is not allowed** now offer the closest allowed value first (`"MDE"`: `'MED'`, before the catalog order).
 
 ## [1.15.0] - 2026-12-02
