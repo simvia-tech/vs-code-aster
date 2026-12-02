@@ -55,3 +55,5 @@ A **Validation: `<file>`** tab opens beside the editor with:
 - **Findings**: every issue written out in words, sorted by severity then line. Click one (or press Enter) to jump to the line.
 
 When everything passes, the report says "No issues detected".
+
+While the report is open, it updates by itself as you edit the `.comm` or the `.export` (half a second after you stop typing, saved or not, and when the `.export` is saved from the form), together with the Problems panel. Closing the report stops the updates.

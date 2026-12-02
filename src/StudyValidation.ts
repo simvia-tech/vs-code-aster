@@ -35,6 +35,11 @@ let extensionUri: vscode.Uri | undefined;
 // init message (the panel may still be loading on the first run).
 let webviewReady = false;
 let pendingInit: unknown | undefined;
+// Live refresh: while the report is open, edits to its .comm or .export re-run the
+// validation after a short pause.
+const REFRESH_DELAY_MS = 500;
+let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+let studyWatcher: vscode.Disposable | undefined;
 
 function getDiagnosticCollection(): vscode.DiagnosticCollection {
   if (!diagnosticCollection) {
@@ -277,7 +282,10 @@ function buildInitMessage(
   };
 }
 
-function showReport(report: ValidationReport, study: ResolvedStudy): void {
+function showReport(report: ValidationReport, study: ResolvedStudy, reveal = true): void {
+  const studyChanged =
+    currentStudy?.commUri.fsPath !== study.commUri.fsPath ||
+    currentStudy?.exportUri?.fsPath !== study.exportUri?.fsPath;
   currentStudy = study;
   const root = resourceRoot();
 
@@ -304,6 +312,10 @@ function showReport(report: ValidationReport, study: ResolvedStudy): void {
       reportPanel = undefined;
       webviewReady = false;
       pendingInit = undefined;
+      clearTimeout(refreshTimer);
+      studyWatcher?.dispose();
+      studyWatcher = undefined;
+      currentStudy = undefined;
     });
     reportPanel.webview.onDidReceiveMessage((message) => {
       if (message?.command === 'ready') {
@@ -328,6 +340,9 @@ function showReport(report: ValidationReport, study: ResolvedStudy): void {
     });
   }
 
+  if (studyChanged || !studyWatcher) {
+    watchStudy(study);
+  }
   reportPanel.title = `Validation: ${path.basename(study.commUri.fsPath)}`;
   const initMsg = buildInitMessage(report, study, reportPanel);
   if (webviewReady) {
@@ -335,15 +350,63 @@ function showReport(report: ValidationReport, study: ResolvedStudy): void {
   } else {
     pendingInit = initMsg;
   }
-  reportPanel.reveal(vscode.ViewColumn.Beside, true);
+  if (reveal) {
+    reportPanel.reveal(vscode.ViewColumn.Beside, true);
+  }
 }
 
-async function runValidation(): Promise<void> {
-  const study = await resolveStudy();
-  if (!study) {
+/** Re-validate when the study's .comm or .export changes: typing in an open
+ * editor, or a save to disk (e.g. from the export form). */
+function watchStudy(study: ResolvedStudy): void {
+  studyWatcher?.dispose();
+  const files = [study.commUri, study.exportUri].filter((u): u is vscode.Uri => !!u);
+  const isStudyFile = (uri: vscode.Uri) => files.some((f) => f.fsPath === uri.fsPath);
+  const subscriptions: vscode.Disposable[] = [
+    vscode.workspace.onDidChangeTextDocument((e) => {
+      if (e.contentChanges.length > 0 && isStudyFile(e.document.uri)) {
+        scheduleRefresh();
+      }
+    }),
+  ];
+  for (const file of files) {
+    const watcher = vscode.workspace.createFileSystemWatcher(
+      new vscode.RelativePattern(path.dirname(file.fsPath), path.basename(file.fsPath))
+    );
+    watcher.onDidChange(scheduleRefresh);
+    watcher.onDidCreate(scheduleRefresh);
+    subscriptions.push(watcher);
+  }
+  studyWatcher = vscode.Disposable.from(...subscriptions);
+}
+
+function scheduleRefresh(): void {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => void refreshReport(), REFRESH_DELAY_MS);
+}
+
+/** Re-runs the validation of the study the report shows, silently. */
+async function refreshReport(): Promise<void> {
+  if (!reportPanel || !currentStudy) {
     return;
   }
+  const study: ResolvedStudy = {
+    ...currentStudy,
+    commText: readText(currentStudy.commUri),
+    exportText: currentStudy.exportUri ? readText(currentStudy.exportUri) : undefined,
+  };
+  const report = await requestReport(study, false);
+  if (report && reportPanel) {
+    publishDiagnostics(report, study.commUri, study.exportUri);
+    showReport(report, study, false);
+  }
+}
 
+/** Asks the language server to validate the study. Errors are shown only when
+ * `loud` (an explicit run), not during live refresh. */
+async function requestReport(
+  study: ResolvedStudy,
+  loud: boolean
+): Promise<ValidationReport | undefined> {
   let client;
   try {
     client = LspServer.instance.client;
@@ -351,12 +414,13 @@ async function runValidation(): Promise<void> {
     client = undefined;
   }
   if (!client || !client.isRunning?.()) {
-    vscode.window.showErrorMessage(
-      'The code_aster language server is not running. Cannot validate the study.'
-    );
-    return;
+    if (loud) {
+      vscode.window.showErrorMessage(
+        'The code_aster language server is not running. Cannot validate the study.'
+      );
+    }
+    return undefined;
   }
-
   let report: ValidationReport;
   try {
     report = (await client.sendRequest('codeaster/validateStudy', {
@@ -364,15 +428,29 @@ async function runValidation(): Promise<void> {
       exportText: study.exportText ?? '',
     })) as ValidationReport;
   } catch (err) {
-    vscode.window.showErrorMessage(`Study validation failed: ${(err as Error).message}`);
-    return;
+    if (loud) {
+      vscode.window.showErrorMessage(`Study validation failed: ${(err as Error).message}`);
+    }
+    return undefined;
   }
-
   if (!report || !Array.isArray(report.commands)) {
-    vscode.window.showErrorMessage('Study validation returned an unexpected result.');
+    if (loud) {
+      vscode.window.showErrorMessage('Study validation returned an unexpected result.');
+    }
+    return undefined;
+  }
+  return report;
+}
+
+async function runValidation(): Promise<void> {
+  const study = await resolveStudy();
+  if (!study) {
     return;
   }
-
+  const report = await requestReport(study, true);
+  if (!report) {
+    return;
+  }
   publishDiagnostics(report, study.commUri, study.exportUri);
   showReport(report, study);
 }
