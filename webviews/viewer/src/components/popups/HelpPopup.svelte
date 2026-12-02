@@ -60,8 +60,10 @@
         <span
           class="{activeTab === 'About'
             ? 'text-ui-link'
-            : 'text-ui-text-muted'} font-normal text-[0.6rem]">v{__APP_VERSION__}</span
+            : 'text-ui-text-muted'} font-normal text-[0.6rem]"
         >
+          v{__APP_VERSION__}
+        </span>
       </span>
     </button>
   </nav>
@@ -71,12 +73,12 @@
       {#if activeTab === 'Camera'}
         <div class="grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 items-center">
           <MouseLeftIcon class="size-5" /><span>Drag to rotate</span>
-          <span class="inline-flex items-center gap-1"
-            ><kbd>Ctrl</kbd>+<MouseLeftIcon class="size-5" /></span
-          ><span>Drag to rotate around a single axis</span>
-          <span class="inline-flex items-center gap-1"
-            ><kbd>Shift</kbd>+<MouseLeftIcon class="size-5" /></span
-          ><span>Drag to pan</span>
+          <span class="inline-flex items-center gap-1">
+            <kbd>Ctrl</kbd>+<MouseLeftIcon class="size-5" />
+          </span><span>Drag to rotate around a single axis</span>
+          <span class="inline-flex items-center gap-1">
+            <kbd>Shift</kbd>+<MouseLeftIcon class="size-5" />
+          </span><span>Drag to pan</span>
           <MouseScrollIcon class="size-5" /><span>Zoom in / out</span>
           <span
             class="inline-flex items-stretch rounded-full overflow-hidden text-[0.65rem] bg-ui-muted border border-ui-border"
@@ -115,64 +117,66 @@
           >
             <BoundingBoxIcon class="size-3.5" />
           </span>
-          <span
-            >Toggle a <strong>bounding box</strong> with colored axes (<span
-              class="text-red-500 font-bold">X</span
+          <span>
+            Toggle a <strong>bounding box</strong> with colored axes (<span
+              class="text-red-500 font-bold"
             >
+              X
+            </span>
             <span class="text-green-500 font-bold">Y</span>
             <span class="text-blue-500 font-bold">Z</span>), corner dots, and dimension labels to
-            quickly read the characteristic size of the structure</span
-          >
+            quickly read the characteristic size of the structure
+          </span>
 
           <span
             class="inline-flex items-center justify-center size-6 rounded-sm bg-ui-muted border border-ui-border text-ui-text-secondary stroke-[1.75]"
           >
             <WireframeIcon class="size-3.5" />
           </span>
-          <span
-            >Switch between <strong>solid surface</strong> and <strong>wireframe</strong> rendering to
-            inspect mesh density</span
-          >
+          <span>
+            Switch between <strong>solid surface</strong> and <strong>wireframe</strong> rendering to
+            inspect mesh density
+          </span>
 
           <span
             class="inline-flex items-center justify-center size-6 rounded-sm bg-ui-muted border border-ui-border text-ui-text-secondary"
           >
             <AutoRotateIcon class="size-3.5" />
           </span>
-          <span
-            ><strong>Auto-rotate</strong> the view like a turntable.
+          <span>
+            <strong>Auto-rotate</strong> the view like a turntable.
             <strong>Right click</strong> to open a popover with a speed slider and a
             <strong>reverse direction</strong> toggle — changes there apply to the current session
-            only; set the remembered defaults in <em>Settings → Toolbar</em>.</span
-          >
+            only; set the remembered defaults in <em>Settings → Toolbar</em>.
+          </span>
 
           <span
             class="inline-flex items-center justify-center size-6 rounded-sm bg-ui-muted border border-ui-border text-ui-text-secondary stroke-[1.75]"
           >
             <ScreenshotIcon class="size-3.5" />
           </span>
-          <span
-            ><strong>Screenshot</strong> the 3D view as PNG (saved next to your mesh &amp; copied to
+          <span>
+            <strong>Screenshot</strong> the 3D view as PNG (saved next to your mesh &amp; copied to
             clipboard). <strong>Left click</strong> — canvas only. <strong>Right click</strong> —
-            menu with <em>Screenshot whole screen</em> to include the toolbar and sidebar.</span
-          >
+            menu with <em>Screenshot whole screen</em> to include the toolbar and sidebar.
+          </span>
 
           <span
             class="inline-flex items-center justify-center size-6 rounded-sm bg-ui-muted border border-ui-border text-ui-text-secondary stroke-[1.75]"
           >
             <RecordIcon class="size-3.5" />
           </span>
-          <span
-            ><strong>Record</strong> a video of the 3D view (mp4 when the webview's Chromium
-            supports h264, webm otherwise; saved to <code>.vs-code-aster/recordings/</code>). The
-            button pulses red with an elapsed timer while recording. <strong>Left click</strong> —
-            start / stop a canvas-only recording. <strong>Right click</strong> — menu with
+          <span>
+            <strong>Record</strong> a video of the 3D view (mp4 when the webview's Chromium supports
+            h264, webm otherwise; saved to <code>.vs-code-aster/recordings/</code>). The button
+            pulses red with an elapsed timer while recording. <strong>Left click</strong> — start /
+            stop a canvas-only recording. <strong>Right click</strong> — menu with
             <em>Record whole webview</em> (bakes the toolbar, sidebar, popups, and labels into the
             video) or <em>Record without sidebar</em>. The whole-webview mode rasterizes the DOM on
             every real UI change, which can briefly freeze the viewer on each update — expect short
             hitches when you click a toolbar button or toggle a group during recording. Skip the
-            sidebar if you have hundreds of groups and the hitches feel too long.</span
-          >
+            sidebar if you have hundreds of groups and the hitches feel too long.
+          </span>
 
           <span class="col-span-2 text-ui-text-secondary pt-1">
             Toolbar toggles (bounding box, wireframe, auto-rotate) affect only the current viewer —
@@ -186,9 +190,9 @@
           >
             <span class="text-ui-text-muted"><ObjectIcon class="size-3.5" /></span>
             <span class="px-2 font-bold rounded bg-ui-elem-hover text-ui-fg">mesh</span>
-            <span class="size-3.5 flex items-center justify-center text-ui-text-muted opacity-40"
-              ><EyeIcon class="size-3" /></span
-            >
+            <span class="size-3.5 flex items-center justify-center text-ui-text-muted opacity-40">
+              <EyeIcon class="size-3" />
+            </span>
           </span>
           <span>Click the name to <strong>collapse or expand</strong> its groups</span>
 
@@ -199,8 +203,9 @@
             <span class="px-2 font-bold text-ui-text-muted">mesh</span>
             <span
               class="size-3.5 flex items-center justify-center rounded bg-ui-elem-hover text-ui-fg"
-              ><EyeIcon class="size-3" /></span
             >
+              <EyeIcon class="size-3" />
+            </span>
           </span>
           <span>Click to <strong>show or hide</strong> an entire object</span>
 
@@ -209,9 +214,9 @@
           >
             <span class="text-ui-text-muted"><ObjectIcon class="size-3.5" /></span>
             <span class="px-2 font-bold text-ui-fg">mesh</span>
-            <span class="size-3.5 flex items-center justify-center text-ui-text-muted opacity-40"
-              ><EyeIcon class="size-3" /></span
-            >
+            <span class="size-3.5 flex items-center justify-center text-ui-text-muted opacity-40">
+              <EyeIcon class="size-3" />
+            </span>
           </span>
           <span>Right-click for more options — e.g. hide all other objects</span>
         </div>
@@ -222,9 +227,9 @@
           <span class="inline-flex items-center justify-center size-5 text-ui-text-secondary">
             <VolumeIcon class="size-3.5" />
           </span>
-          <span
-            ><strong>Volume group</strong> — the skin of a 3D sub-domain, rendered as its bounding surface.</span
-          >
+          <span>
+            <strong>Volume group</strong> — the skin of a 3D sub-domain, rendered as its bounding surface.
+          </span>
 
           <span class="inline-flex items-center justify-center size-5 text-ui-text-secondary">
             <FaceIcon class="size-3.5" />
@@ -249,37 +254,37 @@
             <span class="absolute left-1 top-0.5"><FaceIcon class="size-3.5" /></span>
             <span class="pl-4">group_A</span>
           </span>
-          <span
-            >Click a group to <strong>highlight</strong> it — the object becomes transparent so the group
-            stands out. Click again to unhighlight.</span
-          >
-
-          <span
-            class="w-fit inline-flex flex-col items-center rounded-sm overflow-hidden bg-ui-muted border border-ui-border"
-          >
-            <span class="size-5 flex items-center justify-center bg-ui-elem-hover text-ui-fg"
-              ><FilterIcon class="size-3" /></span
-            >
-            <span class="w-3/4 h-px bg-ui-border"></span>
-            <span class="size-5 flex items-center justify-center text-ui-text-muted"
-              ><ClearIcon class="size-3" /></span
-            >
+          <span>
+            Click a group to <strong>highlight</strong> it — the object becomes transparent so the group
+            stands out. Click again to unhighlight.
           </span>
-          <span
-            >Click to <strong>choose which groups appear</strong> in the sidebar — hidden groups remain
-            visible in the 3D view</span
-          >
 
           <span
             class="w-fit inline-flex flex-col items-center rounded-sm overflow-hidden bg-ui-muted border border-ui-border"
           >
-            <span class="size-5 flex items-center justify-center text-ui-text-muted"
-              ><FilterIcon class="size-3" /></span
-            >
+            <span class="size-5 flex items-center justify-center bg-ui-elem-hover text-ui-fg">
+              <FilterIcon class="size-3" />
+            </span>
             <span class="w-3/4 h-px bg-ui-border"></span>
-            <span class="size-5 flex items-center justify-center bg-ui-elem-hover text-ui-fg"
-              ><ClearIcon class="size-3" /></span
-            >
+            <span class="size-5 flex items-center justify-center text-ui-text-muted">
+              <ClearIcon class="size-3" />
+            </span>
+          </span>
+          <span>
+            Click to <strong>choose which groups appear</strong> in the sidebar — hidden groups remain
+            visible in the 3D view
+          </span>
+
+          <span
+            class="w-fit inline-flex flex-col items-center rounded-sm overflow-hidden bg-ui-muted border border-ui-border"
+          >
+            <span class="size-5 flex items-center justify-center text-ui-text-muted">
+              <FilterIcon class="size-3" />
+            </span>
+            <span class="w-3/4 h-px bg-ui-border"></span>
+            <span class="size-5 flex items-center justify-center bg-ui-elem-hover text-ui-fg">
+              <ClearIcon class="size-3" />
+            </span>
           </span>
           <span>Click to <strong>clear all highlights</strong></span>
         </div>
@@ -303,16 +308,20 @@
               href="https://simvia.tech"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-ui-link underline">Simvia</a
-            >.
+              class="text-ui-link underline"
+            >
+              Simvia
+            </a>.
           </p>
           <p>
             Source code and issue tracker are available on <a
               href="https://github.com/simvia-tech/vs-code-aster"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-ui-link underline">GitHub</a
-            >.
+              class="text-ui-link underline"
+            >
+              GitHub
+            </a>.
           </p>
         </div>
       {/if}

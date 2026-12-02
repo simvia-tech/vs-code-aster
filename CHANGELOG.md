@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Dependencies**: cleared every open npm advisory (`npm audit`: 0 vulnerabilities). `vscode-languageclient`, shipped in the extension, now uses a patched `minimatch` (11.0.10). Test tooling: happy-dom 21.0.4, mocha 12.0.3, glob 14.0.7, ws 8.23.1, cross-spawn 6.0.10 and 7.1.2, serialize-javascript 7.1.4, and the latest eslint and typescript-eslint 8.
+
 ## [1.14.3] - 2026-10-23
 
 Reliability fixes reported by SonarQube and a dev dependency security fix.

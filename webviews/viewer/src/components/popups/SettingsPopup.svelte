@@ -497,9 +497,9 @@
                 class="w-full cursor-pointer focus:outline-none accent-(--vscode-textLink-foreground,#0078d4)"
                 oninput={onEdgeThresholdInput}
               />
-              <span class="text-xs text-ui-text-secondary"
-                >Higher values show edges from farther away.</span
-              >
+              <span class="text-xs text-ui-text-secondary">
+                Higher values show edges from farther away.
+              </span>
             </div>
           {/if}
 
@@ -516,9 +516,9 @@
                   'Toggle the XYZ axes indicator in the bottom-right corner of the viewport.'
                 )}
               </div>
-              <span class="text-xs text-ui-text-secondary"
-                >Show the axes widget in the bottom-right corner.</span
-              >
+              <span class="text-xs text-ui-text-secondary">
+                Show the axes widget in the bottom-right corner.
+              </span>
             </div>
           </div>
 
@@ -535,9 +535,9 @@
                   'Cosmetic only: animated EDF orange and blue light blobs slowly breathing behind the mesh. Does not affect lighting on the mesh itself.'
                 )}
               </div>
-              <span class="text-xs text-ui-text-secondary"
-                >Animated colored glows behind the mesh, purely decorative.</span
-              >
+              <span class="text-xs text-ui-text-secondary">
+                Animated colored glows behind the mesh, purely decorative.
+              </span>
             </div>
           </div>
         </div>
@@ -551,9 +551,9 @@
           <div class="flex flex-col space-y-1.5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
-                <label for="edgeGroupThicknessRange" class="text-xs font-medium"
-                  >Edge group thickness</label
-                >
+                <label for="edgeGroupThicknessRange" class="text-xs font-medium">
+                  Edge group thickness
+                </label>
                 {@render tip(
                   'Line width used to render edge groups (1D named entities from the .med file). Independent from the wireframe edges drawn on mesh cells.'
                 )}
@@ -585,18 +585,18 @@
                   'Force edge groups to render on top of the mesh to avoid z-fighting (flicker). Disable if lines appear in the wrong position.'
                 )}
               </div>
-              <span class="text-xs text-ui-text-secondary"
-                >Nudge edge groups toward the camera so they sit cleanly on top of the surface.</span
-              >
+              <span class="text-xs text-ui-text-secondary">
+                Nudge edge groups toward the camera so they sit cleanly on top of the surface.
+              </span>
             </div>
           </div>
 
           <div class="flex flex-col space-y-1.5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
-                <label for="nodeGroupSizeRange" class="text-xs font-medium"
-                  >Node group point size</label
-                >
+                <label for="nodeGroupSizeRange" class="text-xs font-medium">
+                  Node group point size
+                </label>
                 {@render tip(
                   'Multiplier applied to the size of node-group points. Points still scale with zoom; this controls their base size.'
                 )}
@@ -628,9 +628,9 @@
                   'When on, groups are displayed per kind in the sidebar (volumes, then faces, then edges, then nodes). When off, all groups of an object share a single list sorted by the Sidebar sort order.'
                 )}
               </div>
-              <span class="text-xs text-ui-text-secondary"
-                >Separate volumes, faces, edges and nodes into distinct sections.</span
-              >
+              <span class="text-xs text-ui-text-secondary">
+                Separate volumes, faces, edges and nodes into distinct sections.
+              </span>
             </div>
           </div>
 
@@ -662,9 +662,9 @@
           <div class="flex flex-col space-y-1.5">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
-                <label for="hiddenOpacityRange" class="text-xs font-medium"
-                  >Hidden objects opacity</label
-                >
+                <label for="hiddenOpacityRange" class="text-xs font-medium">
+                  Hidden objects opacity
+                </label>
                 {@render tip(
                   'At 0% hidden objects are fully invisible. Above 0% they remain as faint ghosts.'
                 )}
@@ -681,16 +681,16 @@
               class="w-full cursor-pointer focus:outline-none [accent-color:var(--vscode-textLink-foreground,#0078d4)]"
               oninput={onHiddenOpacityInput}
             />
-            <span class="text-xs text-ui-text-secondary"
-              >When hiding an object with the eye button, it can remain slightly visible as a ghost.</span
-            >
+            <span class="text-xs text-ui-text-secondary">
+              When hiding an object with the eye button, it can remain slightly visible as a ghost.
+            </span>
           </div>
           <div class="flex flex-col space-y-1.5 pt-1">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-1.5">
-                <label for="groupTransparencyRange" class="text-xs font-medium"
-                  >Group selection transparency</label
-                >
+                <label for="groupTransparencyRange" class="text-xs font-medium">
+                  Group selection transparency
+                </label>
                 {@render tip(
                   'When a sub-group is highlighted, the parent mesh fades to this opacity so the selected group stands out.'
                 )}
@@ -707,9 +707,9 @@
               class="w-full cursor-pointer focus:outline-none [accent-color:var(--vscode-textLink-foreground,#0078d4)]"
               oninput={onGroupTransparencyInput}
             />
-            <span class="text-xs text-ui-text-secondary"
-              >Opacity of the parent mesh when a sub-group is highlighted.</span
-            >
+            <span class="text-xs text-ui-text-secondary">
+              Opacity of the parent mesh when a sub-group is highlighted.
+            </span>
           </div>
         </div>
       {:else if activeTab === 'Toolbar'}
@@ -734,9 +734,9 @@
                     'Show the bounding box by default on every viewer. Toolbar overrides are not persisted.'
                   )}
                 </div>
-                <span class="text-xs text-ui-text-secondary"
-                  >Show the axis-aligned bounding box around meshes on load.</span
-                >
+                <span class="text-xs text-ui-text-secondary">
+                  Show the axis-aligned bounding box around meshes on load.
+                </span>
               </div>
             </div>
           </div>
@@ -756,9 +756,9 @@
                     'Render meshes as wireframes by default. Toolbar overrides are not persisted.'
                   )}
                 </div>
-                <span class="text-xs text-ui-text-secondary"
-                  >Render meshes in wireframe mode on load.</span
-                >
+                <span class="text-xs text-ui-text-secondary">
+                  Render meshes in wireframe mode on load.
+                </span>
               </div>
             </div>
           </div>
@@ -778,18 +778,18 @@
                     'Start auto-rotate by default on every viewer. Toolbar overrides are not persisted.'
                   )}
                 </div>
-                <span class="text-xs text-ui-text-secondary"
-                  >Spin the camera around the scene on load.</span
-                >
+                <span class="text-xs text-ui-text-secondary">
+                  Spin the camera around the scene on load.
+                </span>
               </div>
             </div>
 
             <div class="flex flex-col space-y-1.5">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-1.5">
-                  <label for="autoRotateSpeedRange" class="text-xs font-medium"
-                    >Default auto-rotate speed</label
-                  >
+                  <label for="autoRotateSpeedRange" class="text-xs font-medium">
+                    Default auto-rotate speed
+                  </label>
                   {@render tip(
                     'Default rotation speed in degrees per second. Overrides set from the toolbar popover are not persisted.'
                   )}
@@ -821,9 +821,9 @@
                     'Default rotation direction. When enabled, the view rotates the opposite way by default. Overrides set from the toolbar popover are not persisted.'
                   )}
                 </div>
-                <span class="text-xs text-ui-text-secondary"
-                  >Rotate the opposite way by default.</span
-                >
+                <span class="text-xs text-ui-text-secondary">
+                  Rotate the opposite way by default.
+                </span>
               </div>
             </div>
           </div>
