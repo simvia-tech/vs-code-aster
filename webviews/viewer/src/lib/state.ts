@@ -34,6 +34,8 @@ export interface Settings {
   groupArrowKeys: boolean;
   groupTransparency: number;
   showOrientationWidget: boolean;
+  /** Rendered frames per second, under the element counter. */
+  showFps: boolean;
   showBoundingBox: boolean;
   showWireframe: boolean;
   dreamBackground: boolean;
@@ -59,6 +61,7 @@ export const settings = writable<Settings>({
   groupArrowKeys: true,
   groupTransparency: 0.2,
   showOrientationWidget: true,
+  showFps: false,
   showBoundingBox: false,
   showWireframe: false,
   dreamBackground: false,

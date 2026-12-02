@@ -47,6 +47,7 @@ export class GlobalSettings {
   groupArrowKeys = true;
   groupTransparency = 0.2;
   showOrientationWidget = true;
+  showFps = false;
   showBoundingBox = false;
   showWireframe = false;
   dreamBackground = false;

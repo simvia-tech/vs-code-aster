@@ -61,6 +61,7 @@ window.addEventListener('message', async (e) => {
           GlobalSettings.Instance.groupTransparency = s.groupTransparency;
         if (s.showOrientationWidget !== undefined)
           GlobalSettings.Instance.showOrientationWidget = s.showOrientationWidget;
+        if (s.showFps !== undefined) GlobalSettings.Instance.showFps = s.showFps;
         if (s.showBoundingBox !== undefined)
           GlobalSettings.Instance.showBoundingBox = s.showBoundingBox;
         if (s.showWireframe !== undefined) GlobalSettings.Instance.showWireframe = s.showWireframe;
@@ -88,6 +89,7 @@ window.addEventListener('message', async (e) => {
           groupArrowKeys: s.groupArrowKeys ?? cur.groupArrowKeys,
           groupTransparency: s.groupTransparency ?? cur.groupTransparency,
           showOrientationWidget: s.showOrientationWidget ?? cur.showOrientationWidget,
+          showFps: s.showFps ?? cur.showFps,
           showBoundingBox: s.showBoundingBox ?? cur.showBoundingBox,
           showWireframe: s.showWireframe ?? cur.showWireframe,
           dreamBackground: s.dreamBackground ?? cur.dreamBackground,

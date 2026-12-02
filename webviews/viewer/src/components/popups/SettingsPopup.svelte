@@ -151,6 +151,16 @@
     });
   }
 
+  function toggleShowFps() {
+    const enabled = !$settings.showFps;
+    GlobalSettings.Instance.showFps = enabled;
+    settings.update((s) => ({ ...s, showFps: enabled }));
+    Controller.Instance.getVSCodeAPI().postMessage({
+      type: 'saveSettings',
+      settings: { showFps: enabled },
+    });
+  }
+
   function toggleGroupArrowKeys() {
     const enabled = !$settings.groupArrowKeys;
     GlobalSettings.Instance.groupArrowKeys = enabled;
@@ -275,6 +285,7 @@
   };
   const DISPLAY_DEFAULTS = {
     showOrientationWidget: true,
+    showFps: false,
     dreamBackground: false,
   };
   const TOOLBAR_DEFAULTS = {
@@ -290,6 +301,7 @@
     GlobalSettings.Instance.edgeMode = RENDERING_DEFAULTS.edgeMode;
     GlobalSettings.Instance.edgeThresholdMultiplier = RENDERING_DEFAULTS.edgeThresholdMultiplier;
     GlobalSettings.Instance.showOrientationWidget = RENDERING_DEFAULTS.showOrientationWidget;
+    GlobalSettings.Instance.showFps = RENDERING_DEFAULTS.showFps;
     GlobalSettings.Instance.dreamBackground = RENDERING_DEFAULTS.dreamBackground;
     settings.update((s) => ({ ...s, ...RENDERING_DEFAULTS }));
     CameraManager.Instance.refreshEdgeVisibility();
@@ -373,6 +385,7 @@
     GlobalSettings.Instance.groupArrowKeys = defaults.groupArrowKeys;
     GlobalSettings.Instance.groupTransparency = defaults.groupTransparency;
     GlobalSettings.Instance.showOrientationWidget = defaults.showOrientationWidget;
+    GlobalSettings.Instance.showFps = defaults.showFps;
     GlobalSettings.Instance.dreamBackground = defaults.dreamBackground;
     GlobalSettings.Instance.showBoundingBox = defaults.showBoundingBox;
     GlobalSettings.Instance.showWireframe = defaults.showWireframe;
@@ -531,6 +544,25 @@
               </div>
               <span class="text-xs text-ui-text-secondary">
                 Show the axes widget in the bottom-right corner.
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <Toggle
+              checked={$settings.showFps}
+              onclick={toggleShowFps}
+              ariaLabel="Show frame rate"
+            />
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-medium">Frame rate</span>
+                {@render tip(
+                  'Frames drawn per second, under the element counter. The view is only redrawn while it changes (rotating, zooming, auto-rotate), so it reads idle otherwise.'
+                )}
+              </div>
+              <span class="text-xs text-ui-text-secondary">
+                Show the frames per second under the element counter.
               </span>
             </div>
           </div>

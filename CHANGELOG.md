@@ -13,6 +13,7 @@ Installing gets much simpler: the language server runs on any Python 3.10 or lat
 
 ### Changed
 
+- **Mesh viewer: frame rate counter**, off by default: shows the frames drawn per second under the element counter (Rendering tab of the viewer settings, or `vs-code-aster.viewer.showFps`).
 - **Mesh viewer: browse groups with the arrow keys** (#54): after clicking a group, `↑` and `↓` highlight the previous or next group of the sidebar instead. On by default; turn it off in the viewer settings (Groups tab) or with `vs-code-aster.viewer.groupArrowKeys`.
 - **csauto suggestion**: after three different studies have been run, the extension suggests csauto, Simvia's extension for parameter studies (at most once a month, three times in all, never when it is installed, with **Don't show again**).
 - **Language server runs on any Python 3.10 or later, with nothing to install**: its libraries (pygls and dependencies) ship with the extension as pure Python, and numpy is optional (the catalog only needs a few of its type names). Python 3.14, Windows, macOS and ARM machines no longer need any `pip install` for completion, hover, diagnostics and formatting.

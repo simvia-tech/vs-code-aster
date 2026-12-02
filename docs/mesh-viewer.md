@@ -60,7 +60,7 @@ A toolbar click changes the current view only. Defaults are set in the viewer se
 
 The settings popup has four tabs, each with its own reset, and **Reset defaults**:
 
-- **Rendering**: mesh edge display (`edgeMode`, `edgeThresholdMultiplier`), orientation widget, dream background (animated EDF colors behind the mesh).
+- **Rendering**: mesh edge display (`edgeMode`, `edgeThresholdMultiplier`), orientation widget, frame rate counter (off by default; shows the frames drawn per second under the element counter, or idle when the view is still), dream background (animated EDF colors behind the mesh).
 - **Groups**: edge group thickness and depth offset, node group size, sidebar order, grouping by kind, and browsing with the arrow keys.
 - **Visibility**: opacity of hidden objects, transparency of an object when one of its groups is highlighted.
 - **Toolbar**: default state of the bounding box, wireframe and auto-rotate, default speed and direction.

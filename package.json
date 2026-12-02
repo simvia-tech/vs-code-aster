@@ -461,6 +461,12 @@
           "default": true,
           "markdownDescription": "Show the orientation axes widget in the bottom-right corner of the viewer."
         },
+        "vs-code-aster.viewer.showFps": {
+          "order": 16.5,
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Show the frame rate (frames drawn per second) under the element counter of the mesh viewer. The view is only redrawn while it changes, so it reads idle otherwise."
+        },
         "vs-code-aster.viewer.showBoundingBox": {
           "order": 17,
           "type": "boolean",
