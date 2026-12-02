@@ -70,6 +70,19 @@ export interface FileDescriptor {
   type: string;
   name: string;
   unit: string;
+  /** Head (F/R) and flag (D, DC, R, RC) read from the file, written back while the type is unchanged. */
+  source?: { type: string; head: string; flag: string };
+}
+
+/** Head and flag of the F/R line written for a file row. */
+export function fileLineHeadFlag(f: FileDescriptor, output: boolean): [string, string] {
+  if (f.source && f.source.type === f.type) {
+    return [f.source.head, f.source.flag];
+  }
+  if (f.type === 'base') {
+    return ['R', output ? 'RC' : 'DC'];
+  }
+  return ['F', output ? 'R' : 'D'];
 }
 
 export interface ParamDescriptor {

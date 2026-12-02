@@ -44,10 +44,17 @@ describe('pruneRunLogs', () => {
     expect(remaining(dir)).toEqual(['run-2026-06-21T10-00-00.log', 'run-2026-06-22T10-00-00.log']);
   });
 
-  it('does nothing when maxKeep <= 0', () => {
+  it('deletes every run log when maxKeep is 0 (maxRunLogs = 1)', () => {
+    const dir = freshDir();
+    seed(dir, ['run-2026-06-20T10-00-00.log', 'run-2026-06-21T10-00-00.log']);
+    pruneRunLogs(dir, 0);
+    expect(remaining(dir)).toEqual([]);
+  });
+
+  it('does nothing when maxKeep is negative', () => {
     const dir = freshDir();
     seed(dir, ['run-2026-06-20T10-00-00.log']);
-    pruneRunLogs(dir, 0);
+    pruneRunLogs(dir, -1);
     expect(remaining(dir)).toHaveLength(1);
   });
 

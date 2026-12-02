@@ -13,6 +13,19 @@ export const STUDY_UNITS = {
 } as const;
 
 /**
+ * P lines of a generated .export: the defaults of a new file in the export form
+ * (`webviews/export/src/components/App.svelte`), so launchers that need them
+ * (run_aster, as_run) get a time and memory limit.
+ */
+export const STUDY_PARAMETERS = {
+  time_limit: 300,
+  memory_limit: 1024,
+  ncpus: 1,
+  mpi_nbcpu: 1,
+  mpi_nbnoeud: 1,
+} as const;
+
+/**
  * Verifies that every `UNITE=N` referenced in the .comm has a matching F/R line
  * with unit N in the .export, and that the .export assigns no unit twice
  * (unit 0 excepted — `nom`-style files legitimately share it). Returns the list

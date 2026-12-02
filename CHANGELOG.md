@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Generate study from scenario**: the generated `.export` now has the same `P` lines as a new file of the export form (`time_limit 300`, `memory_limit 1024`, `ncpus`, `mpi_nbcpu` and `mpi_nbnoeud` at 1), for launchers that need a time and memory limit.
+
+### Fixed
+
+- **Export form**: saving no longer rewrites `R` lines (directories such as `R repe … D 0`) as `F` lines, nor changes their `D`/`DC`/`R`/`RC` flag. The head and flag read from the file are kept while the row's type is unchanged, and directory rows no longer require an extension.
+- **Run logs**: with `vs-code-aster.maxRunLogs` set to 1, older logs are now deleted; pruning was skipped entirely.
+- **Formatter**: the "ruff is not available" warning named a command that does not exist; it now points to **Run code_aster setup checks** and has a button to run it.
+- **Mesh viewer**: the opacity sliders (hidden objects, group selection transparency) now stop at 50%, their real maximum, instead of showing 0 to 100% and jumping back. The Help popup now says where screenshots are saved (`.vs-code-aster/screenshots/`) and lists `recordings/`.
+
 ### Security
 
 - **Dependencies**: cleared every open npm advisory (`npm audit`: 0 vulnerabilities). `vscode-languageclient`, shipped in the extension, now uses a patched `minimatch` (11.0.10). Test tooling: happy-dom 21.0.4, mocha 12.0.3, glob 14.0.7, ws 8.23.1, cross-spawn 6.0.10 and 7.1.2, serialize-javascript 7.1.4, and the latest eslint and typescript-eslint 8.

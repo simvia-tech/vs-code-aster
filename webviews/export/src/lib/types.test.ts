@@ -8,6 +8,7 @@ import {
   isInteger,
   newRowId,
   getNextAvailableUnit,
+  fileLineHeadFlag,
   type FileDescriptor,
 } from './types';
 
@@ -128,5 +129,26 @@ describe('getNextAvailableUnit', () => {
 
   it('returns 0 when no positive units exist for an unknown type', () => {
     expect(getNextAvailableUnit('does-not-exist', files)).toBe('0');
+  });
+});
+
+describe('fileLineHeadFlag', () => {
+  it('uses F/D and F/R for new rows, R/DC and R/RC for base', () => {
+    expect(fileLineHeadFlag(file('comm', '1'), false)).toEqual(['F', 'D']);
+    expect(fileLineHeadFlag(file('rmed', '80'), true)).toEqual(['F', 'R']);
+    expect(fileLineHeadFlag(file('base', '0'), false)).toEqual(['R', 'DC']);
+    expect(fileLineHeadFlag(file('base', '0'), true)).toEqual(['R', 'RC']);
+  });
+
+  it('writes back the head and flag read from the file', () => {
+    const repe = { ...file('repe', '0'), source: { type: 'repe', head: 'R', flag: 'D' } };
+    expect(fileLineHeadFlag(repe, false)).toEqual(['R', 'D']);
+    const base = { ...file('base', '0'), source: { type: 'base', head: 'R', flag: 'D' } };
+    expect(fileLineHeadFlag(base, false)).toEqual(['R', 'D']);
+  });
+
+  it('falls back to the defaults once the type changes', () => {
+    const changed = { ...file('mmed', '20'), source: { type: 'base', head: 'R', flag: 'DC' } };
+    expect(fileLineHeadFlag(changed, false)).toEqual(['F', 'D']);
   });
 });
