@@ -15,10 +15,10 @@
     "zudoku": "^0.95.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "lucide-react": "^1.87.0",
+    "lucide-react": "^1.90.0",
     "typescript": "5.9.3"
   }
 }
