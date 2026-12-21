@@ -561,7 +561,7 @@
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.31.1",
     "@vitest/coverage-v8": "^5.1.2",
-    "@vscode/test-electron": "^3.0.0",
+    "@vscode/test-electron": "^4.0.0",
     "esbuild": "^0.28.1",
     "eslint": "^10.17.0",
     "glob": "^15.0.3",
